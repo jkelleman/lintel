@@ -20,8 +20,7 @@ import re
 from pathlib import Path
 from typing import Any, Protocol
 
-import yaml
-
+from .data import load_data, rule_files
 from .models import Case, Finding, Trace
 from .text import fk_grade, numbers, sentences, words
 
@@ -29,7 +28,7 @@ VERDICTS = ("pass", "partial", "fail", "na")
 
 
 def load_rubrics(folder: str | Path) -> list[dict[str, Any]]:
-    return [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).glob("*.yaml"))]
+    return [load_data(p) for p in rule_files(folder)]
 
 
 def verdict_to_finding(rubric: dict, crit: dict, verdict: str, evidence: str, reason: str) -> Finding | None:

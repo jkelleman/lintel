@@ -9,8 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from .data import load_data
 from .models import Finding
 from .text import fk_grade, sentences, words
 
@@ -18,7 +17,7 @@ _PASSIVE = re.compile(r"\b(?:was|were|been|being|is|are|be)\s+\w+(?:ed|en)\s+by\
 
 
 def load_styleguide(path: str | Path) -> dict[str, Any]:
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return load_data(path)
 
 
 def _applies(rule: dict[str, Any], locale: str) -> bool:

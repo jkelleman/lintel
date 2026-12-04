@@ -6,8 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from .data import load_data
 from .contracts import check_contracts, load_contracts
 from .judge import get_judge, judge_trace, load_rubrics, prompt_fingerprint
 from .lint import lint_text, load_styleguide
@@ -31,21 +30,25 @@ class Run:
 
 
 def load_config(path: str | Path = "lintel.yaml") -> dict[str, Any]:
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return load_data(path)
 
 
 def evaluate(traces_path: str | Path, cfg: dict[str, Any], judge_kind: str = "heuristic",
-             layers: tuple[str, ...] = LAYERS) -> Run:
+             layers: tuple[str, ...] = LAYERS, extra_phrases: list[dict[str, Any]] | None = None) -> Run:
     p = cfg["paths"]
     cases = load_cases(p["dataset"])
     traces = load_traces(traces_path)
     guide = load_styleguide(p["styleguide"])
+    if extra_phrases:
+        guide = {**guide, "phrases": [*guide.get("phrases", []), *extra_phrases]}
     contracts = load_contracts(p["contracts"])
     rubrics = load_rubrics(p["rubrics"])
     judge = get_judge(judge_kind)
 
     results, verdicts = [], {}
     for tr in traces:
+        if tr.case_id not in cases:
+            raise ValueError(f'The trace for case "{tr.case_id}" has no matching case. Add a case with that id to your cases file.')
         case = cases[tr.case_id]
         fs = []
         if "lint" in layers:

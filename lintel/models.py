@@ -86,16 +86,34 @@ class CaseResult:
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
     rows = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    p = Path(path)
+    for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
         line = line.strip()
         if line and not line.startswith("//"):
-            rows.append(json.loads(line))
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError as e:
+                raise ValueError(f"{p.name}, line {n}: this line isn't valid JSON ({e.msg}).") from None
     return rows
 
 
 def load_cases(path: str | Path) -> dict[str, Case]:
-    return {r["id"]: Case(**r) for r in read_jsonl(path)}
+    out = {}
+    for r in read_jsonl(path):
+        try:
+            out[r["id"]] = Case(**r)
+        except (KeyError, TypeError) as e:
+            raise ValueError(f"A case in {Path(path).name} is missing a field or has an unknown one ({e}). "
+                             "Each case needs id, title and tags.") from None
+    return out
 
 
 def load_traces(path: str | Path) -> list[Trace]:
-    return [Trace(**r) for r in read_jsonl(path)]
+    out = []
+    for r in read_jsonl(path):
+        try:
+            out.append(Trace(**r))
+        except TypeError as e:
+            raise ValueError(f"A trace in {Path(path).name} is missing a field or has an unknown one ({e}). "
+                             "Each trace needs case_id, system and turns.") from None
+    return out

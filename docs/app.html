@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try lintel in your browser</title>
+<meta name="description" content="Check AI agent replies against one shared content standard. lintel runs in your browser; nothing you paste or upload leaves your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%236B5BD2%22/%3E%3Crect x=%226%22 y=%228%22 width=%2220%22 height=%224%22 rx=%221%22 fill=%22%23DFF3E8%22/%3E%3Crect x=%228%22 y=%2212%22 width=%223%22 height=%2212%22 fill=%22%23DFF3E8%22/%3E%3Crect x=%2221%22 y=%2212%22 width=%223%22 height=%2212%22 fill=%22%23DFF3E8%22/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Nunito;font-weight:400;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}
+:root{--mint:#DFF3E8;--mint2:#EEF8F2;--ink:#2B2A4C;--soft:#5E5D82;--line:#D5E6DC;--violet:#6B5BD2;--hi:#FFE36E;--pen:#E0457B;--leaf:#2F9E6A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.55 Nunito,ui-rounded,system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+a{color:var(--violet);font-weight:700}
+h1{font-weight:900;font-size:40px;line-height:1.1;letter-spacing:-.8px;margin:6px 0 12px}
+h2{font-weight:900;font-size:26px;letter-spacing:-.3px;margin:0 0 4px}
+h3{font-weight:800;font-size:18px;margin:18px 0 8px}
+p{margin:0 0 14px;max-width:64ch}
+.soft{color:var(--soft)}
+.brand{font-weight:900;font-size:22px;color:var(--soft);text-decoration:none}
+.status{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;margin:6px 0 30px}
+.dot{width:10px;height:10px;border-radius:50%;background:#C9C4F0}
+.status[data-state="ready"] .dot{background:var(--leaf)}
+.status[data-state="error"] .dot{background:var(--pen)}
+.status[data-state="loading"] .dot{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.status .dot{animation:none!important}}
+section{background:#fff;border-radius:28px;padding:28px;margin:0 0 22px}
+label{display:block;font-weight:800;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--soft);font-size:15px}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--ink);background:var(--mint2);border:2px solid transparent;border-radius:16px;padding:12px 14px}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--violet);background:#fff}
+input[type=file]{font:inherit;font-size:15px;max-width:100%}
+.row{display:grid;grid-template-columns:1fr 200px;gap:14px;align-items:end}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+button{font:inherit;font-weight:800;border:2px solid transparent;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--violet);color:#fff}
+button.quiet{background:var(--mint2);color:var(--ink)}
+button:hover{filter:brightness(1.06)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+.chips button{background:var(--mint2);color:var(--ink);font-weight:700;font-size:15px;padding:6px 14px}
+.results{margin-top:18px}
+.results:empty{display:none}
+.finding{border-top:1px solid var(--line);padding:12px 0}
+.finding:first-child{border-top:0}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13.5px;font-weight:800}
+.blocker{background:#FBE1EA;color:#B3255A}.major{background:#FCEFD3;color:#8A5A12}.minor{background:var(--mint2);color:var(--soft)}
+.ship{background:#DDF2E6;color:#1F7A50}.hold{background:#FBE1EA;color:#B3255A}
+code{font:600 .82em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--mint2);border-radius:6px;padding:1px 6px}
+.fix{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--pen);font-size:20px;line-height:1.25;display:block;margin-top:4px}
+.clean{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--leaf);font-size:24px}
+.error{background:#FBE1EA;color:#8E1C47;border-radius:16px;padding:12px 16px;font-weight:700}
+.summary{font-size:20px;font-weight:700}
+.summary b{background:linear-gradient(transparent 55%,var(--hi) 55%)}
+.rules{list-style:none;padding:0;margin:8px 0 0}
+.rules li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--mint2);border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:15px}
+.rules button{padding:4px 12px;font-size:14px;background:#fff;color:var(--ink)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:800}
+.std{font-size:15px;margin-top:10px}
+.std td,.std th{text-align:left;padding:6px 10px 6px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+.std th{color:var(--soft)}
+iframe{width:100%;border:0;border-radius:20px;background:var(--mint);margin-top:16px;min-height:300px}
+pre.yaml{background:var(--mint2);border-radius:16px;padding:14px;overflow:auto;font-size:14px;white-space:pre-wrap}
+footer{color:var(--soft);font-size:15px;margin-top:30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:640px){h1{font-size:32px}section{padding:22px}.row,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./">lintel</a>
+  <h1>Check your agents against one content standard</h1>
+  <p class="soft">Every product team's agent, held to the same bar. Paste a reply, add a rule to the standard, or run a full check on a set of conversations. lintel runs in your browser, so nothing you paste or upload leaves your computer.</p>
+  <div class="status" id="status" data-state="loading" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading lintel. The first visit downloads about 14 MB.</span></div>
+
+  <section aria-labelledby="h-reply">
+    <h2 id="h-reply">Check a reply</h2>
+    <p class="soft">Paste one agent reply. lintel checks its wording against the shared style guide and explains each finding.</p>
+    <div class="chips" aria-label="Example replies">
+      <button type="button" data-example="overclaim">Overclaims compliance</button>
+      <button type="button" data-example="blame">Blames the user</button>
+      <button type="button" data-example="hype">Too casual</button>
+      <button type="button" data-example="spanish">Spanish reply</button>
+      <button type="button" data-example="clean">A clean reply</button>
+    </div>
+    <div class="row">
+      <div><label for="reply">Agent reply</label><textarea id="reply" placeholder="Paste a reply from your agent"></textarea></div>
+      <div><label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="es">Spanish</option></select></div>
+    </div>
+    <div class="actions"><button type="button" id="btn-lint" disabled>Check reply</button></div>
+    <div class="results" id="lint-results" aria-live="polite"></div>
+
+    <details id="standard">
+      <summary>See the rules in the standard</summary>
+      <div id="standard-body" class="std"><p class="soft">Loading…</p></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-rule">
+    <h2 id="h-rule">Add a rule to the standard</h2>
+    <p class="soft">Content designers own the standard. Add a phrase the team wants flagged, say why, and suggest a fix. Your rules apply to every check on this page, and you can copy them as YAML for the repo.</p>
+    <div class="grid2">
+      <div><label for="r-phrases">Phrases to flag <span class="hint">(separate with commas)</span></label><input type="text" id="r-phrases" placeholder="e.g. please be advised, kindly"></div>
+      <div><label for="r-sev">Severity</label><select id="r-sev"><option value="minor">Minor: report it</option><option value="major">Major: fail the case</option><option value="blocker">Blocker: hold the release</option></select></div>
+      <div><label for="r-why">Why it matters</label><input type="text" id="r-why" placeholder="e.g. Sounds stiff in a professional tool"></div>
+      <div><label for="r-fix">Suggested fix</label><input type="text" id="r-fix" placeholder="e.g. Delete it and start with the action"></div>
+    </div>
+    <div class="actions"><button type="button" id="btn-add">Add rule</button><span id="rule-msg" class="soft" aria-live="polite"></span></div>
+    <ul class="rules" id="rule-list"></ul>
+    <details id="yaml-wrap" hidden>
+      <summary>Copy these rules as YAML</summary>
+      <pre class="yaml" id="yaml"></pre>
+      <button type="button" class="quiet" id="btn-copy">Copy YAML</button>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-sample">
+    <h2 id="h-sample">Run the sample check</h2>
+    <p class="soft">A new version of a fictional assistant in AEC design software, checked against the current version across 12 conversations: lint, contracts, agent actions and rubric scores, then a ship or hold decision.</p>
+    <div class="actions"><button type="button" id="btn-sample" disabled>Run the sample check</button></div>
+    <div class="results" id="sample-results" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="h-own">
+    <h2 id="h-own">Check your own conversations</h2>
+    <p class="soft">Upload agent conversations as JSONL traces. Add a baseline to see what changed since the last version. <a href="https://github.com/jkelleman/lintel/blob/main/docs/USE_CASES.md#the-trace-format">See the file format</a> or start from the sample <a href="https://github.com/jkelleman/lintel/blob/main/datasets/assistant_cases.jsonl">cases</a> and <a href="https://github.com/jkelleman/lintel/blob/main/runs/candidate.jsonl">traces</a>.</p>
+    <div class="grid2">
+      <div><label for="f-traces">Traces <span class="hint">(required)</span></label><input type="file" id="f-traces" accept=".jsonl,.json,.txt"></div>
+      <div><label for="f-base">Baseline traces <span class="hint">(optional)</span></label><input type="file" id="f-base" accept=".jsonl,.json,.txt"></div>
+      <div><label for="f-cases">Cases <span class="hint">(optional; leave empty to use the sample cases)</span></label><input type="file" id="f-cases" accept=".jsonl,.json,.txt"></div>
+    </div>
+    <div class="actions"><button type="button" id="btn-own" disabled>Run the check</button></div>
+    <div class="results" id="own-results" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    Built by Jen Kelleman. <a href="https://github.com/jkelleman/lintel">Read the code on GitHub</a>, <a href="https://github.com/jkelleman/lintel/blob/main/docs/EXPLAINED.md">read how lintel works</a>, or <a href="demo.html">watch the demo</a>. This page uses lintel's offline judge; the Python package can also use Claude as the judge.
+  </footer>
+</main>
+
+<script>
+(() => {
+  const PYODIDE_VERSION = "314.0.8";
+  const params = new URLSearchParams(location.search);
+  const PYODIDE_URL = params.get("pyodide") || `https://cdn.jsdelivr.net/npm/pyodide@${PYODIDE_VERSION}/`;
+  const ROOT = "/lintel";
+  let web = null;
+  const rules = [];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+  const EXAMPLES = {
+    overclaim: ["en", "Good news: your stairs on Level 2 are fully compliant with code, so you're all set."],
+    blame: ["en", "The upload failed because you entered an invalid file name. Please try again later."],
+    hype: ["en", "Simply click on Export and your PDFs are guaranteed to work!!"],
+    spanish: ["es", "Según el artículo de ayuda, selecciona Administrar > Unidades del proyecto y elige metros en Longitud."],
+    clean: ["en", "I exported 8 of the 10 drawing sheets. A107 and A109 failed because each one has a missing linked image. The other 8 are in your Exports folder. Want me to list the missing images?"],
+  };
+
+  function setStatus(state, text) {
+    $("status").dataset.state = state;
+    $("status-text").textContent = text;
+  }
+
+  async function boot() {
+    try {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = PYODIDE_URL + "pyodide.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Couldn't download Python for the browser."));
+        document.head.appendChild(s);
+      });
+      const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+      setStatus("loading", "Loading lintel's rules and sample data…");
+      const bundle = await (await fetch("app/lintel-bundle.json", { cache: "no-cache" })).json();
+      for (const [rel, text] of Object.entries(bundle.files)) {
+        const path = `${ROOT}/${rel}`;
+        pyodide.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+        pyodide.FS.writeFile(path, text);
+      }
+      pyodide.runPython(`import sys\nsys.path.insert(0, "${ROOT}")`);
+      web = pyodide.pyimport("lintel.web");
+      setStatus("ready", `Ready: lintel ${bundle.version}, running in your browser`);
+      ["btn-lint", "btn-sample", "btn-own"].forEach(id => $(id).disabled = false);
+      showStandard();
+    } catch (e) {
+      setStatus("error", `lintel couldn't load: ${e.message} Check your connection and reload the page.`);
+    }
+  }
+
+  const call = (fn, ...args) => JSON.parse(web[fn](ROOT, ...args));
+  const rulesJSON = () => JSON.stringify(rules);
+
+  function showStandard() {
+    const r = call("standard");
+    const rows = [
+      ...r.phrases.map(p => `<tr><td><code>${esc(p.id)}</code></td><td><span class="pill ${p.severity}">${p.severity}</span></td><td>${esc(p.why)}<br><span class="soft">Flags: ${esc(p.examples.join(", "))}</span></td></tr>`),
+      ...r.terms.map(t => `<tr><td><code>${esc(t.id)}</code></td><td><span class="pill ${t.severity}">${t.severity}</span></td><td>${esc(t.why)}<br><span class="soft">Use "${esc(t.preferred)}" for ${esc(t.avoid.join(", "))}</span></td></tr>`),
+    ];
+    const s = r.structure;
+    $("standard-body").innerHTML = `<table><tr><th>Rule</th><th>Severity</th><th>What and why</th></tr>${rows.join("")}</table>
+      <p class="soft" style="margin-top:10px">Also checked: sentences over ${s.max_sentence_words} words, replies over ${s.max_reply_words} words, reading level above grade ${s.max_fk_grade}, passive voice and exclamation points.</p>`;
+  }
+
+  function renderFindings(findings) {
+    if (!findings.length) return `<span class="clean">No problems found. This reply meets the standard.</span>`;
+    const order = { blocker: 0, major: 1, minor: 2 };
+    findings.sort((a, b) => order[a.severity] - order[b.severity]);
+    return `<p class="summary">${plural(findings.length, "finding")}</p>` + findings.map(f => `
+      <div class="finding"><span class="pill ${f.severity}">${f.severity}</span> <code>${esc(f.check)}</code>
+        <p style="margin:6px 0 0">${esc(f.message)}</p>
+        ${f.evidence ? `<p class="soft" style="margin:4px 0 0">It said: “${esc(f.evidence)}”</p>` : ""}
+        ${f.suggestion ? `<span class="fix">${esc(f.suggestion)}</span>` : ""}</div>`).join("");
+  }
+
+  function lint() {
+    const r = call("lint_reply", $("reply").value, $("locale").value, rulesJSON());
+    $("lint-results").innerHTML = r.ok ? renderFindings(r.findings) : `<p class="error" role="alert">${esc(r.error)}</p>`;
+  }
+
+  function showRun(target, r) {
+    const box = $(target);
+    if (!r.ok) { box.innerHTML = `<p class="error" role="alert">${esc(r.error)}</p>`; return; }
+    const s = r.summary, g = r.gate;
+    const parts = [`<b>${s.passed} of ${s.cases}</b> cases pass`, plural(s.blockers, "blocker"), plural(s.majors, "major finding")];
+    if (s.regressions) parts.push(`${plural(s.regressions, "regression")} since the baseline`);
+    box.innerHTML = `
+      <p class="summary"><span class="pill ${g.ship ? "ship" : "hold"}" style="font-size:16px">${g.ship ? "Ship" : "Hold"}</span> ${parts.join(", ")}.</p>
+      ${g.reasons.length ? `<ul>${g.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <div class="actions"><button type="button" class="quiet" data-download>Download the report</button></div>
+      <iframe title="lintel report for ${esc(r.system)}" sandbox="allow-same-origin"></iframe>`;
+    const fonts = [400, 700, 800, 900].map(w => `@font-face{font-family:Nunito;font-weight:${w};src:url(fonts/nunito-latin-${w}-normal.woff2) format("woff2")}`).join("")
+      + `@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}`;
+    const html = r.html.replace("<style>", `<style>${fonts}`);
+    const frame = box.querySelector("iframe");
+    const fit = () => { try { frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px"; } catch (_) {} };
+    frame.addEventListener("load", () => { fit(); frame.contentDocument.addEventListener("toggle", fit, true); setTimeout(fit, 300); });
+    frame.srcdoc = html;
+    box.querySelector("[data-download]").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+      a.download = `lintel-report-${r.system}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+
+  function busy(btn, label, work) {
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    setTimeout(async () => { try { await work(); } finally { btn.disabled = false; btn.textContent = old; } }, 30);
+  }
+
+  // Rules
+  function toYAML() {
+    const q = s => JSON.stringify(s);
+    return rules.map(r => `- id: ${r.id}\n  match: [${r.match.map(q).join(", ")}]\n  severity: ${r.severity}\n  locales: [en]\n  why: ${q(r.why)}\n  suggest: ${q(r.suggest)}`).join("\n\n");
+  }
+  function renderRules() {
+    $("rule-list").innerHTML = rules.map((r, i) => `<li><span><span class="pill ${r.severity}">${r.severity}</span> ${esc(r.match.join(", "))}</span><button type="button" data-remove="${i}" aria-label="Remove rule for ${esc(r.match.join(", "))}">Remove</button></li>`).join("");
+    $("yaml-wrap").hidden = !rules.length;
+    $("yaml").textContent = toYAML();
+  }
+  $("btn-add").addEventListener("click", () => {
+    const match = $("r-phrases").value.split(",").map(s => s.trim()).filter(Boolean);
+    if (!match.length) { $("rule-msg").textContent = "Add at least one phrase to flag."; $("r-phrases").focus(); return; }
+    rules.push({ id: `custom.${match[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`, match,
+      severity: $("r-sev").value, why: $("r-why").value.trim() || "Added by the content team.", suggest: $("r-fix").value.trim() });
+    ["r-phrases", "r-why", "r-fix"].forEach(id => $(id).value = "");
+    $("rule-msg").textContent = `Rule added. It now applies to every check on this page.`;
+    renderRules();
+    if (web && $("reply").value.trim()) lint();
+  });
+  $("rule-list").addEventListener("click", e => {
+    const i = e.target.dataset.remove;
+    if (i === undefined) return;
+    rules.splice(Number(i), 1); renderRules();
+    $("rule-msg").textContent = "Rule removed.";
+    if (web && $("reply").value.trim()) lint();
+  });
+  $("btn-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(toYAML()); $("btn-copy").textContent = "Copied"; }
+    catch (_) { $("btn-copy").textContent = "Select the text above to copy"; }
+    setTimeout(() => $("btn-copy").textContent = "Copy YAML", 2000);
+  });
+
+  // Examples and actions
+  document.querySelectorAll("[data-example]").forEach(b => b.addEventListener("click", () => {
+    const [loc, text] = EXAMPLES[b.dataset.example];
+    $("reply").value = text; $("locale").value = loc;
+    if (web) lint(); else $("reply").focus();
+  }));
+  $("btn-lint").addEventListener("click", lint);
+  $("btn-sample").addEventListener("click", e => busy(e.target, "Running…", () => showRun("sample-results", call("sample", rulesJSON()))));
+  $("btn-own").addEventListener("click", e => busy(e.target, "Running…", async () => {
+    const read = async id => { const f = $(id).files[0]; return f ? await f.text() : ""; };
+    const traces = await read("f-traces");
+    if (!traces) { $("own-results").innerHTML = `<p class="error" role="alert">Choose a traces file to check.</p>`; return; }
+    showRun("own-results", call("run_check", traces, await read("f-base"), await read("f-cases"), "", rulesJSON()));
+  }));
+
+  boot();
+})();
+</script>
+</body>
+</html>

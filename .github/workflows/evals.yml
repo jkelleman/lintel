@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - name: Check the web app bundle matches the code
+        run: python scripts/build_web.py --check
       - name: Run the eval ladder (baseline → candidate)
         run: python -m lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl --out reports/ci
         # The sample candidate is intentionally held by the gate (see README).

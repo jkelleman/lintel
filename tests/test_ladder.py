@@ -127,3 +127,28 @@ def test_lint_lines_checks_each_string(tmp_path, capsys, monkeypatch):
     assert main(["lint", str(f), "--lines"]) == 1  # the blame string is a major finding
     out = capsys.readouterr().out
     assert "line 2" in out and "line 1" not in out
+
+
+# ---- web app entry points (the same functions the browser calls)
+def test_web_lint_reply_applies_custom_rules():
+    import json
+    from lintel import web
+    out = json.loads(web.lint_reply(str(ROOT), "Kindly note your stairs are fully compliant.", "en",
+                                    json.dumps([{"match": ["kindly"], "severity": "major", "why": "Stiff"}])))
+    checks = {f["check"] for f in out["findings"]}
+    assert out["ok"] and {"overclaim.certainty", "custom.rule-1"} <= checks
+
+
+def test_web_sample_holds_and_returns_a_report():
+    import json
+    from lintel import web
+    out = json.loads(web.sample(str(ROOT)))
+    assert out["ok"] and out["gate"]["ship"] is False and out["summary"]["regressions"] == 1
+    assert out["html"].startswith("<!doctype html>")
+
+
+def test_web_explains_bad_uploads():
+    import json
+    from lintel import web
+    out = json.loads(web.run_check(str(ROOT), "not json"))
+    assert not out["ok"] and "line 1" in out["error"]

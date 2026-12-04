@@ -17,6 +17,8 @@ lintel tests an AI agent before it ships. It reads what the agent said and what 
 
 Content designers write the rules in plain YAML. Engineers run it in CI.
 
+**[Try lintel in your browser](https://jkelleman.github.io/lintel/app.html)**: paste a reply, add a rule, or run a full check. Nothing to install.
+
 > Inspired by the Autodesk content design leadership. The sample domain is an assistant inside AEC design software.
 
 <p align="center">
@@ -94,6 +96,8 @@ flowchart LR
 
 ## Try it
 
+The fastest way is the [web app](https://jkelleman.github.io/lintel/app.html). To run it on your own machine:
+
 ```bash
 pip install -e ".[dev]"
 python -m lintel lint "Simply click on Export. It's guaranteed to work!"
@@ -125,6 +129,7 @@ It builds on my work at Microsoft, where I led the Fabric Unified Error Framewor
 | [Autodesk context](docs/WHY_AUTODESK.md) | How each part of lintel maps to Autodesk's public AI announcements |
 | [For content designers](docs/FOR_CONTENT_DESIGNERS.md) | How to change rules, add cases and label replies |
 | [Writing rubrics](docs/WRITING_RUBRICS.md) | How to write rubric questions a judge can follow |
+| [Roadmap](docs/ROADMAP.md) | The web app, Python package, GitHub Action and features to come |
 
 <details>
 <summary><b>Repo map and roadmap</b></summary>
