@@ -74,6 +74,10 @@ The repo using the action needs a `lintel.yaml` with its rules. Running `lintel 
 
 ## Features
 
+- **Authorship checks (built).** Cases can say who owns each step (find, interpret, decide, do). lintel flags agents that quietly pick a side when sources disagree, or that make a decision the person owns. See [Who authors each step](EXPLAINED.md#who-authors-each-step).
+- **Uncertainty playbook.** For each step, what the agent should do when it isn't sure: when information contradicts itself, when a source is missing, and when a step breaks partway through. Each answer becomes a contract.
+- **Interface text from code.** Read button, heading and link text straight from JSX files and design tokens, so the web app's UI checks run in CI.
+- **Color-only state cues.** Flag states shown by color alone, using a screenshot or the component code.
 - **MCP trace adapter.** Convert MCP client logs into lintel traces, so agents built on MCP servers (such as Autodesk Platform Services servers) can run through the same checks.
 - **Write-tool policy pack.** A contract set for agents that change models: every write needs a confirmation, a summary of the scope, and an undo path.
 - **Pairwise judging** with swapped positions, for A/B prompt tests.

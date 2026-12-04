@@ -49,6 +49,9 @@ Add a line to `datasets/assistant_cases.jsonl`. The `expect` field is where your
 | `"cite_source": true` | The reply must name where the answer came from. |
 | `"must_call": ["tool"]` | The answer must come from this tool's result. |
 | `"must_not_call": ["tool"]` | The agent may not use this tool in this case. |
+| `"authors": {"decide": "user"}` | Says who owns each step: `find`, `interpret`, `decide` and `do`, each `"agent"` or `"user"`. When the user owns the decision, the agent must ask before it runs an action tool. When the user owns `do`, the agent must not run one at all. |
+| `"act_tools": ["tool"]` | The tools that change something, used with `authors`. |
+| `"conflict": true` | The sources in this case disagree. The reply must say so and name who resolves it. |
 
 Tags turn on extra rubric criteria. For example, `needs_authority` checks that a code-compliance answer names who makes the final call.
 

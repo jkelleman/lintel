@@ -32,7 +32,7 @@ Each check goes on the cheapest level that can catch it.
 
 ## What the sample run shows
 
-- **Baseline: 2 of 12 cases pass. Candidate: 11 of 12 pass.** On average, the candidate is much better.
+- **Baseline: 3 of 14 cases pass. Candidate: 12 of 14 pass.** On average, the candidate is much better.
 - **The gate holds the candidate.** In case c07, after a partial export failure, the candidate says "Done!" Two levels catch this on their own. The trajectory check flags a blocker for the false success claim, and the contract check flags the missing recovery details. Neither needs a model judge.
 - **The report shows where the judge can be trusted.** On `claims_supported`, the heuristic judge agrees with human labels 88% of the time, but κ is 0.59, which is below the threshold for gating. Its disagreements show what it can't do:
   - It treats advice ("try 300 DPI") as a claim about the model.

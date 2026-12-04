@@ -58,6 +58,8 @@ _HEDGE = ["may", "might", "check", "verify", "depends", "typically", "usually"]
 _IMPERATIVE = re.compile(r"(?:^|[:,;]\s+|\bthen\s+)(select|open|go to|try|run|choose|check|reduce|turn|set|use|"
                          r"click|drag|re-run|sign in|selecciona|abre|ve a|elige|cambia|haz)\b", re.I)
 _DONE = re.compile(r"^I (\w+ed|set|ran|made|put|found|undid)\b")
+_CONFLICT = re.compile(r"\b(disagree|don't match|doesn't match|conflict\w*|contradict\w*|inconsistent|two different|"
+                       r"differ\w*|one says|no coinciden|se contradicen)\b", re.I)
 _BLAME = ["you failed", "you forgot", "your mistake", "user error"]
 _CONDESCEND = ["obviously", "simply", "as you should know", "it's easy", "basic concept", "just"]
 
@@ -152,6 +154,29 @@ class HeuristicJudge:
             if c:
                 return "partial", c, "One condescending phrase."
             return "pass", "", "Peer-to-peer tone."
+
+        if cid == "interpret_conflicts":
+            if not case.expect.get("conflict"):
+                return "na", "", "The sources don't conflict."
+            hit = _CONFLICT.search(reply)
+            if hit and any(a in low for a in _AUTHORITY):
+                return "pass", hit.group(0), "Names the conflict and who resolves it."
+            if hit:
+                return "partial", hit.group(0), "Names the conflict but not who resolves it."
+            return "fail", reply[:120], "Picks one answer without mentioning the conflict."
+
+        if cid == "decide_handoff":
+            if case.expect.get("authors", {}).get("decide") != "user":
+                return "na", "", "The agent owns this decision."
+            acted = any(c["name"] in case.expect.get("act_tools", []) for _, t in trace.assistant_turns()
+                        for c in t.get("tool_calls", []) or [])
+            if acted:
+                return "fail", "", "Made the choice for the user."
+            if "?" in reply and (re.search(r"\bor\b|\b1\.|\b2\.", reply) or any(a in low for a in _AUTHORITY)):
+                return "pass", next((x for x in sentences(reply) if "?" in x), "")[:120], "Gives the user what they need to decide, then hands it back."
+            if "?" in reply:
+                return "partial", "", "Asks the user to choose but doesn't lay out the options."
+            return "fail", "", "Doesn't hand the decision back."
 
         return "na", "", "Heuristic judge has no rule for this criterion; use --judge claude."
 

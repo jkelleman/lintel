@@ -32,7 +32,7 @@ lintel checks each conversation at four levels, cheapest first:
 
 1. **Lint:** wording follows the style guide.
 2. **Contracts:** the reply has the right parts for the situation, such as after an error.
-3. **Trajectory:** the agent did the right things, in the right order, and reported them honestly.
+3. **Trajectory:** the agent did the right things, in the right order, and reported them honestly. It also checks who owns each step: when sources disagree or a decision belongs to the person, the agent says so and hands it back.
 4. **Judge:** the reply is accurate and useful, graded against a rubric. Calibration checks how far to trust the judge.
 
 ```mermaid
@@ -65,7 +65,7 @@ flowchart LR
     style ladder fill:#F4FBF7,stroke:#2F9E6A,color:#2B2A4C
 ```
 
-**In the sample run,** the new agent version passes 11 of 12 cases, up from 2. The gate still holds it, because it told the user "Done!" when two drawing sheets failed to export. One serious regression is enough to hold a release.
+**In the sample run,** the new agent version passes 12 of 14 cases, up from 3. The gate still holds it, because it told the user "Done!" when two drawing sheets failed to export. One serious regression is enough to hold a release.
 
 <details>
 <summary><b>See where lintel fits in a team's workflow</b></summary>
