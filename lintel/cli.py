@@ -95,10 +95,39 @@ def cmd_calibrate(a, cfg) -> int:
     return 0
 
 
+def cmd_init(a) -> int:
+    """Copy the starter rules and sample data into a folder."""
+    src = Path(__file__).parent / "defaults"
+    dest = Path(a.folder)
+    written, skipped = [], []
+    for f in sorted(p for p in src.rglob("*") if p.is_file()):
+        rel = f.relative_to(src)
+        target = dest / rel
+        if target.exists() and not a.force:
+            skipped.append(str(rel))
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(f.read_bytes())
+        written.append(str(rel))
+    for rel in written:
+        print(f"  created {rel}")
+    for rel in skipped:
+        print(f"  kept    {rel} (already exists; use --force to replace)")
+    print("\nNext: edit config/styleguide.yaml, then run")
+    print("  lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl")
+    return 0
+
+
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="lintel", description="From prose linter to agent evals.")
+    from . import __version__
+    p = argparse.ArgumentParser(prog="lintel", description="Tests your AI agent before it ships.")
     p.add_argument("--config", default="lintel.yaml")
+    p.add_argument("--version", action="version", version=f"lintel {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    i = sub.add_parser("init", help="Set up starter rules and sample data in a folder")
+    i.add_argument("folder", nargs="?", default=".")
+    i.add_argument("--force", action="store_true", help="replace files that already exist")
 
     l = sub.add_parser("lint", help="Run the style guide on a string or file")
     l.add_argument("text")
@@ -122,6 +151,12 @@ def main(argv=None) -> int:
     c.add_argument("--json", action="store_true")
 
     a = p.parse_args(argv)
+    if a.cmd == "init":
+        return cmd_init(a)
+    if not Path(a.config).is_file():
+        print(f"lintel couldn't find {a.config} in this folder. Run `lintel init` to set up starter rules, "
+              "or pass --config with the path to your config.", file=sys.stderr)
+        return 2
     cfg = load_config(a.config)
     return {"lint": cmd_lint, "run": cmd_run, "calibrate": cmd_calibrate}[a.cmd](a, cfg)
 

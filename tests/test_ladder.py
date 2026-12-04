@@ -152,3 +152,20 @@ def test_web_explains_bad_uploads():
     from lintel import web
     out = json.loads(web.run_check(str(ROOT), "not json"))
     assert not out["ok"] and "line 1" in out["error"]
+
+
+# ---- packaging
+def test_init_sets_up_a_working_project(tmp_path, monkeypatch, capsys):
+    from lintel.cli import main
+    assert main(["init", str(tmp_path)]) == 0
+    monkeypatch.chdir(tmp_path)
+    assert (tmp_path / "config" / "styleguide.yaml").is_file()
+    assert main(["run", "runs/candidate.jsonl", "--baseline", "runs/baseline.jsonl", "--no-gate", "--out", "out"]) == 0
+    assert (tmp_path / "out" / "candidate.html").is_file()
+
+
+def test_missing_config_points_to_init(tmp_path, monkeypatch, capsys):
+    from lintel.cli import main
+    monkeypatch.chdir(tmp_path)
+    assert main(["lint", "hello"]) == 2
+    assert "lintel init" in capsys.readouterr().err

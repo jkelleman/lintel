@@ -5,3 +5,5 @@ reports/*
 !reports/sample-report.*
 .venv/
 .env
+dist/
+build/
