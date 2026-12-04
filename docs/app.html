@@ -165,7 +165,7 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   </details>
 
   <footer>
-    Made by Jen Kelleman. <a href="https://github.com/jkelleman/lintel">See the code on GitHub</a>, read <a href="https://github.com/jkelleman/lintel/blob/main/docs/EXPLAINED.md">how lintel works</a>, or <a href="demo.html">watch the demo</a>.
+    Made by Jen Kelleman. <a href="https://github.com/jkelleman/lintel">See the code on GitHub</a>, read <a href="https://github.com/jkelleman/lintel/blob/main/docs/EXPLAINED.md">how lintel works</a>, or <a href="demo.html">watch the demo</a>. lintel is an independent project and isn't affiliated with Autodesk.
   </footer>
 </main>
 
@@ -234,7 +234,8 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
     ];
     const s = r.structure;
     $("standard-body").innerHTML = `<table class="std">${rows.join("")}</table>
-      <p class="soft" style="margin-top:10px">lintel also flags sentences over ${s.max_sentence_words} words, replies over ${s.max_reply_words} words, passive voice and exclamation points.</p>`;
+      <p class="soft" style="margin-top:10px">lintel also flags sentences over ${s.max_sentence_words} words, replies over ${s.max_reply_words} words, passive voice and exclamation points.</p>
+      <p class="soft">Three of these rules follow principles in Autodesk's public <a href="https://styleguide.autodesk.com/?p=7388">Editorial Style Guide</a>: use active voice, keep sentences short so they translate well, and use the same term for the same thing.</p>`;
   }
 
   function renderFindings(findings) {
