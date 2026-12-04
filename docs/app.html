@@ -62,6 +62,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .ship{background:#DDF2E6;color:#1F7A50}.hold{background:#FBE1EA;color:#B3255A}
 code{font:600 .8em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)}
 .fix{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--pen);font-size:20px;line-height:1.25;display:block;margin-top:4px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:4px;background:var(--mint2);border-radius:999px;width:max-content;max-width:100%}
+.kinds label{margin:0;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.kinds input{position:absolute;opacity:0;pointer-events:none}
+.kinds input:checked+span{background:#fff;color:var(--violet)}
+.kinds label span{display:block;padding:0;border-radius:999px}
+.kinds label:has(input:checked){background:#fff;color:var(--violet);box-shadow:0 1px 0 rgba(43,42,76,.08)}
+.kinds label:has(input:focus-visible){outline:3px solid var(--violet);outline-offset:2px}
+.pack{display:flex;gap:10px;align-items:flex-start;background:var(--mint2);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
+.pack input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--violet);flex:none}
+.pack label{margin:0;font-weight:800}
+.pack p{margin:2px 0 0;color:var(--soft)}
+.preview{background:var(--mint2);border-radius:16px;padding:12px 14px;margin:8px 0 6px;white-space:pre-wrap}
+.preview mark{background:var(--hi);border-radius:4px;padding:0 2px;box-shadow:0 2px 0 var(--pen)}
+.swatches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end}
+.color{display:flex;gap:8px;align-items:center}
+.color input[type=color]{width:48px;height:46px;border:0;border-radius:12px;padding:0;background:none;cursor:pointer}
+.sample{border-radius:16px;padding:18px;margin-top:16px;border:1px solid var(--line)}
+.sample .big{font-size:24px;font-weight:800}
+.ratio{font-size:30px;font-weight:900}
+.checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.checks li{display:flex;gap:10px;align-items:center}
+.refs{font-size:15px;color:var(--soft);margin-top:12px}
 .clean{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--leaf);font-size:24px}
 .error{background:#FBE1EA;color:#8E1C47;border-radius:16px;padding:12px 16px;font-weight:700}
 .summary{font-size:20px;font-weight:800;margin-bottom:6px}
@@ -84,7 +106,7 @@ details.inline summary{cursor:pointer;font-weight:800;color:var(--violet)}
 iframe{width:100%;border:0;border-radius:20px;background:var(--mint);margin-top:14px;min-height:300px}
 pre.yaml{background:var(--mint2);border-radius:16px;padding:14px;overflow:auto;font-size:14px;white-space:pre-wrap}
 footer{color:var(--soft);font-size:15px;margin-top:26px}
-@media(max-width:640px){h1{font-size:33px}.lede{font-size:18px}.steps{gap:6px}.steps li{padding:8px 12px;font-size:16px}.steps li::before{width:24px;height:24px;font-size:13px}.steps span{display:none}.meta{margin-bottom:20px}section{padding:22px}.steps,.row,.grid2{grid-template-columns:1fr}details.more>summary{padding:20px 22px}.more-body{padding:0 22px 22px}}
+@media(max-width:640px){.swatches{grid-template-columns:1fr}h1{font-size:33px}.lede{font-size:18px}.steps{gap:6px}.steps li{padding:8px 12px;font-size:16px}.steps li::before{width:24px;height:24px;font-size:13px}.steps span{display:none}.meta{margin-bottom:20px}section{padding:22px}.steps,.row,.grid2{grid-template-columns:1fr}details.more>summary{padding:20px 22px}.more-body{padding:0 22px 22px}}
 </style>
 </head>
 <body>
@@ -104,20 +126,32 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   </div>
 
   <section aria-labelledby="h-reply">
-    <h2 id="h-reply">Check a reply</h2>
+    <h2 id="h-reply">Check your text</h2>
+    <div class="kinds" role="radiogroup" aria-label="What are you checking?">
+      <label><input type="radio" name="kind" value="reply" checked>Agent reply</label>
+      <label><input type="radio" name="kind" value="button">Button or label</label>
+      <label><input type="radio" name="kind" value="heading">Heading</label>
+      <label><input type="radio" name="kind" value="link">Link text</label>
+    </div>
     <div class="chips" aria-label="Examples">
       <span class="label">Try an example:</span>
       <button type="button" data-example="overclaim">Overclaims compliance</button>
+      <button type="button" data-example="style">Breaks the style guide</button>
       <button type="button" data-example="blame">Blames the user</button>
-      <button type="button" data-example="hype">Too casual</button>
-      <button type="button" data-example="spanish">In Spanish</button>
+      <button type="button" data-example="button">Shouting button</button>
+      <button type="button" data-example="link">Vague link</button>
       <button type="button" data-example="clean">Looks good</button>
     </div>
     <div class="row">
-      <div><label for="reply">Agent reply</label><textarea id="reply" placeholder="Paste a reply from your agent"></textarea></div>
+      <div><label for="reply" id="reply-label">Agent reply</label><textarea id="reply" placeholder="Paste a reply from your agent"></textarea></div>
       <div><label for="locale">Language</label><select id="locale"><option value="en">English</option><option value="es">Spanish</option></select></div>
     </div>
-    <div class="actions"><button type="button" id="btn-lint" disabled>Check reply</button></div>
+    <div class="pack">
+      <input type="checkbox" id="pack" checked>
+      <div><label for="pack">Include Autodesk editorial guidance</label>
+        <p>Rules drawn from Autodesk's public <a href="https://brand.autodesk.com/voice-system/editorial-style-guide/">editorial style guide</a>, <a href="https://brand-stg.autodesk.com/web-standards/web-content">web content standards</a>, and <a href="https://forums.autodesk.com/t5/style-guide/bg-p/style-guide">Community style guide</a>: serial commas, closed em dashes, no Latin abbreviations, "we" for Autodesk, and exact product names.</p></div>
+    </div>
+    <div class="actions"><button type="button" id="btn-lint" disabled>Check text</button></div>
     <div class="results" id="lint-results" aria-live="polite"></div>
     <details class="inline" id="standard">
       <summary>What lintel checks</summary>
@@ -164,6 +198,20 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
     </div>
   </details>
 
+  <details class="more" id="more-contrast">
+    <summary><div><h2>Check color contrast</h2><span>Make sure text is easy to read for everyone.</span></div></summary>
+    <div class="more-body">
+      <div class="swatches">
+        <div><label for="fg-hex">Text color</label><div class="color"><input type="color" id="fg" value="#000000" aria-label="Pick a text color"><input type="text" id="fg-hex" value="#000000" spellcheck="false"></div></div>
+        <div><label for="bg-hex">Background</label><div class="color"><input type="color" id="bg" value="#ffffff" aria-label="Pick a background color"><input type="text" id="bg-hex" value="#FFFFFF" spellcheck="false"></div></div>
+        <div><label for="tsize">Text size</label><select id="tsize"><option value="normal">Body text (under 24px)</option><option value="large">Large text (24px+, or 18.66px+ bold)</option></select></div>
+      </div>
+      <div class="sample" id="c-sample"><div class="big">Export drawing</div><div>The upload didn't finish because the file is over 2 GB.</div></div>
+      <div id="c-result" aria-live="polite"></div>
+      <p class="refs">Thresholds come from <a href="https://www.w3.org/TR/WCAG22/#contrast-minimum">WCAG 2.2</a>: 4.5:1 for body text and 3:1 for large text and for UI parts like input borders and icons. Autodesk's <a href="https://brand-stg.autodesk.com/web-standards/visual-design">web visual design standards</a> ask for the same AA levels, suggest charcoal text in place of pure black, and recommend touch targets of at least 44 by 44 pixels.</p>
+    </div>
+  </details>
+
   <footer>
     Made by Jen Kelleman. <a href="https://github.com/jkelleman/lintel">See the code on GitHub</a>, read <a href="https://github.com/jkelleman/lintel/blob/main/docs/EXPLAINED.md">how lintel works</a>, or <a href="demo.html">watch the demo</a>. lintel is an independent project and isn't affiliated with Autodesk.
   </footer>
@@ -184,12 +232,23 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   const LABEL = { blocker: "Must fix", major: "Should fix", minor: "Nice to fix" };
 
   const EXAMPLES = {
-    overclaim: ["en", "Good news: your stairs on Level 2 are fully compliant with code, so you're all set."],
-    blame: ["en", "The upload failed because you entered an invalid file name. Please try again later."],
-    hype: ["en", "Simply click on Export and your PDFs are guaranteed to work!!"],
-    spanish: ["es", "Según el artículo de ayuda, selecciona Administrar > Unidades del proyecto y elige metros en Longitud."],
-    clean: ["en", "I exported 8 of the 10 drawing sheets. A107 and A109 failed because each one has a missing linked image. Want me to list the missing images?"],
+    overclaim: ["reply", "en", "Good news: your stairs on Level 2 are fully compliant with code, so you're all set."],
+    style: ["reply", "en", "Your export is done — open it in Autocad to review the plans, sections and details, e.g. sheet A101."],
+    blame: ["reply", "en", "The upload failed because you entered an invalid file name. Please try again later."],
+    button: ["button", "en", "EXPORT ALL DRAWINGS TO PDF NOW"],
+    link: ["link", "en", "Click here"],
+    clean: ["reply", "en", "I exported 8 of the 10 drawing sheets. A107 and A109 failed because each one has a missing linked image. Want me to list the missing images?"],
   };
+  const KIND_LABEL = { reply: ["Agent reply", "Paste a reply from your agent"], button: ["Button or label", "Export drawing"],
+    heading: ["Heading", "Render settings"], link: ["Link text", "View render settings"] };
+  const kind = () => document.querySelector("input[name=kind]:checked").value;
+  const pack = () => $("pack").checked ? "autodesk-editorial" : "";
+  function setKind(k) {
+    document.querySelector(`input[name=kind][value=${k}]`).checked = true;
+    $("reply-label").textContent = KIND_LABEL[k][0];
+    $("reply").placeholder = KIND_LABEL[k][1];
+    $("reply").style.minHeight = k === "reply" ? "110px" : "56px";
+  }
 
   function setStatus(state, text) {
     $("status").dataset.state = state;
@@ -227,22 +286,36 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   const rulesJSON = () => JSON.stringify(rules);
 
   function showStandard() {
-    const r = call("standard");
+    const r = call("standard", pack());
     const rows = [
       ...r.phrases.map(p => `<tr><td><span class="pill ${p.severity}">${LABEL[p.severity]}</span></td><td>${esc(p.why)} <span class="soft">For example: ${esc(p.examples.join(", "))}</span></td></tr>`),
       ...r.terms.map(t => `<tr><td><span class="pill ${t.severity}">${LABEL[t.severity]}</span></td><td>Use "${esc(t.preferred)}" instead of ${esc(t.avoid.map(a => `"${a}"`).join(" or "))}. <span class="soft">${esc(t.why)}</span></td></tr>`),
     ];
     const s = r.structure;
     $("standard-body").innerHTML = `<table class="std">${rows.join("")}</table>
-      <p class="soft" style="margin-top:10px">lintel also flags sentences over ${s.max_sentence_words} words, replies over ${s.max_reply_words} words, passive voice and exclamation points.</p>
-      <p class="soft">Three of these rules follow principles in Autodesk's public <a href="https://styleguide.autodesk.com/?p=7388">Editorial Style Guide</a>: use active voice, keep sentences short so they translate well, and use the same term for the same thing.</p>`;
+      <p class="soft" style="margin-top:10px">lintel also flags sentences over ${s.max_sentence_words} words, replies over ${s.max_reply_words} words, passive voice, and exclamation points. For buttons, headings, and links, it checks length, sentence case, end punctuation, and vague link text.</p>
+      ${r.casing.length ? `<p class="soft">Product names checked for exact spelling: ${esc(r.casing.join(", "))}.</p>` : ""}
+      ${r.source_note ? `<p class="soft">${esc(r.source_note)} lintel is independent and isn't affiliated with Autodesk.</p>` : ""}`;
   }
 
-  function renderFindings(findings) {
-    if (!findings.length) return `<span class="clean">Looks good. This reply follows your rules.</span>`;
+  function highlight(text, findings) {
+    const spans = [];
+    for (const f of findings) {
+      if (!f.evidence) continue;
+      const i = text.toLowerCase().indexOf(f.evidence.toLowerCase());
+      if (i >= 0 && !spans.some(([a, b]) => i < b && i + f.evidence.length > a)) spans.push([i, i + f.evidence.length]);
+    }
+    spans.sort((a, b) => a[0] - b[0]);
+    let out = "", at = 0;
+    for (const [a, b] of spans) { out += esc(text.slice(at, a)) + `<mark>${esc(text.slice(a, b))}</mark>`; at = b; }
+    return out + esc(text.slice(at));
+  }
+
+  function renderFindings(findings, text) {
+    if (!findings.length) return `<span class="clean">Looks good. This text follows your rules.</span>`;
     const order = { blocker: 0, major: 1, minor: 2 };
     findings.sort((a, b) => order[a.severity] - order[b.severity]);
-    return `<p class="summary">${plural(findings.length, "thing")} to fix</p>` + findings.map(f => `
+    return `<p class="summary">${plural(findings.length, "thing")} to fix</p><div class="preview">${highlight(text, findings)}</div>` + findings.map(f => `
       <div class="finding"><span class="pill ${f.severity}">${LABEL[f.severity]}</span>
         <p style="margin:6px 0 0">${esc(f.message)}</p>
         ${f.evidence ? `<p class="soft" style="margin:4px 0 0">Found: “${esc(f.evidence)}”</p>` : ""}
@@ -250,8 +323,9 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   }
 
   function lint() {
-    const r = call("lint_reply", $("reply").value, $("locale").value, rulesJSON());
-    $("lint-results").innerHTML = r.ok ? renderFindings(r.findings) : `<p class="error" role="alert">${esc(r.error)}</p>`;
+    const text = $("reply").value;
+    const r = call("lint_reply", text, $("locale").value, rulesJSON(), pack(), kind());
+    $("lint-results").innerHTML = r.ok ? renderFindings(r.findings, text) : `<p class="error" role="alert">${esc(r.error)}</p>`;
   }
 
   // Use the same words as the rest of the page: "must fix" and "conversation".
@@ -331,18 +405,51 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
 
   // Examples and actions
   document.querySelectorAll("[data-example]").forEach(b => b.addEventListener("click", () => {
-    const [loc, text] = EXAMPLES[b.dataset.example];
-    $("reply").value = text; $("locale").value = loc;
+    const [k, loc, text] = EXAMPLES[b.dataset.example];
+    setKind(k); $("reply").value = text; $("locale").value = loc;
     if (web) lint(); else $("lint-results").innerHTML = `<p class="soft">lintel is getting ready. Your check will run in a moment.</p>`;
   }));
   $("btn-lint").addEventListener("click", lint);
-  $("btn-sample").addEventListener("click", e => busy(e.target, "Checking…", () => showRun(call("sample", rulesJSON()))));
+  document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", () => { setKind(kind()); if (web && $("reply").value.trim()) lint(); }));
+  $("pack").addEventListener("change", () => { if (!web) return; showStandard(); if ($("reply").value.trim()) lint(); });
+  $("btn-sample").addEventListener("click", e => busy(e.target, "Checking…", () => showRun(call("sample", rulesJSON(), pack()))));
   $("btn-own").addEventListener("click", e => busy(e.target, "Checking…", async () => {
     const read = async id => { const f = $(id).files[0]; return f ? await f.text() : ""; };
     const traces = await read("f-traces");
     if (!traces) { $("version-results").innerHTML = `<p class="error" role="alert">Choose a file for the new version.</p>`; return; }
-    showRun(call("run_check", traces, await read("f-base"), await read("f-cases"), "", rulesJSON()));
+    showRun(call("run_check", traces, await read("f-base"), await read("f-cases"), "", rulesJSON(), pack()));
   }));
+
+  // Color contrast (WCAG 2.2 relative luminance)
+  function hexToRgb(h) {
+    const m = h.trim().replace("#", "").match(/^([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return null;
+    const v = m[1].length === 3 ? m[1].split("").map(c => c + c).join("") : m[1];
+    return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16));
+  }
+  const lum = rgb => { const [r, g, b] = rgb.map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  function contrast() {
+    const fg = hexToRgb($("fg-hex").value), bg = hexToRgb($("bg-hex").value);
+    if (!fg || !bg) { $("c-result").innerHTML = `<p class="error" role="alert">Enter colors as hex codes, such as #3C3C3C.</p>`; return; }
+    const [l1, l2] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+    const ratio = (l1 + 0.05) / (l2 + 0.05);
+    const large = $("tsize").value === "large";
+    const aa = large ? 3 : 4.5, aaa = large ? 4.5 : 7;
+    $("c-sample").style.color = $("fg-hex").value; $("c-sample").style.background = $("bg-hex").value;
+    const row = (ok, text) => `<li><span class="pill ${ok ? "ship" : "hold"}">${ok ? "Pass" : "Fail"}</span>${text}</li>`;
+    const pureBlack = /^#?0{3}(0{3})?$/i.test($("fg-hex").value.trim()) && /^#?f{3}(f{3})?$/i.test($("bg-hex").value.trim());
+    $("c-result").innerHTML = `<p style="margin-top:14px"><span class="ratio">${ratio.toFixed(2)}:1</span></p>
+      <ul class="checks">${row(ratio >= aa, `AA for ${large ? "large" : "body"} text (needs ${aa}:1)`)}${row(ratio >= aaa, `AAA for ${large ? "large" : "body"} text (needs ${aaa}:1)`)}${row(ratio >= 3, "UI parts like borders and icons (needs 3:1)")}</ul>
+      ${pureBlack ? `<p class="soft" style="margin-top:10px">This passes, but Autodesk's web standards suggest charcoal (#3C3C3C) over pure black for primary text, and #666666 for secondary text. <button type="button" class="quiet" id="try-charcoal">Try charcoal</button></p>` : ""}`;
+    const t = $("try-charcoal");
+    if (t) t.addEventListener("click", () => { $("fg-hex").value = "#3C3C3C"; $("fg").value = "#3c3c3c"; contrast(); });
+  }
+  [["fg", "fg-hex"], ["bg", "bg-hex"]].forEach(([picker, hex]) => {
+    $(picker).addEventListener("input", () => { $(hex).value = $(picker).value.toUpperCase(); contrast(); });
+    $(hex).addEventListener("input", () => { const c = hexToRgb($(hex).value); if (c) $(picker).value = "#" + c.map(x => x.toString(16).padStart(2, "0")).join(""); contrast(); });
+  });
+  $("tsize").addEventListener("change", contrast);
+  contrast();
 
   boot();
 })();

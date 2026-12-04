@@ -31,6 +31,8 @@ def build() -> str:
     as_json(ROOT / "config" / "contracts.yaml", "config/contracts.json")
     for r in sorted((ROOT / "rubrics").glob("*.yaml")):
         as_json(r, f"rubrics/{r.stem}.json")
+    for pk in sorted((ROOT / "config" / "packs").glob("*.yaml")):
+        as_json(pk, f"config/packs/{pk.stem}.json")
 
     cfg = yaml.safe_load((ROOT / "lintel.yaml").read_text(encoding="utf-8"))
     cfg["paths"]["styleguide"] = "config/styleguide.json"

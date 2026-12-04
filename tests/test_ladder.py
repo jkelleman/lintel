@@ -169,3 +169,29 @@ def test_missing_config_points_to_init(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["lint", "hello"]) == 2
     assert "lintel init" in capsys.readouterr().err
+
+
+# ---- Autodesk editorial rule pack and UI text checks
+PACK = ROOT / "config" / "packs" / "autodesk-editorial.yaml"
+
+
+def test_pack_flags_punctuation_and_casing():
+    from lintel.lint import with_packs
+    g = with_packs(GUIDE, [PACK])
+    checks = ids(lint_text("Open Autocad — export PDFs, DWGs and images, e.g. drawings.", g))
+    assert {"casing.autocad", "adsk.em-dash-spacing", "adsk.serial-comma", "adsk.latin-abbreviations"} <= checks
+
+
+def test_pack_accepts_house_style():
+    from lintel.lint import with_packs
+    g = with_packs(GUIDE, [PACK])
+    assert not lint_text("We exported PDFs, DWGs, and images from AutoCAD—all 10 of them.", g)
+
+
+def test_button_labels_are_short_and_sentence_case():
+    assert {"button.title-case", "button.length"} <= ids(lint_text("Export Your Drawing Sheets To PDF", GUIDE, kind="button"))
+    assert not lint_text("Export drawing", GUIDE, kind="button")
+
+
+def test_vague_link_text_is_flagged():
+    assert "link.vague" in ids(lint_text("Click here", GUIDE, kind="link"))

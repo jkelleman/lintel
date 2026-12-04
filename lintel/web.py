@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from .calibrate import calibrate
-from .lint import lint_text, load_styleguide
+from .data import load_data
+from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .report import compare, to_html
 from .runner import evaluate, gate, load_config, summarize
 
@@ -46,6 +47,22 @@ def _clean_rules(extra_rules_json: str) -> list[dict[str, Any]]:
     return rules
 
 
+def _pack_paths(root: str | Path, pack: str) -> list[Path]:
+    """Rule packs live in config/packs/ as JSON (web bundle) or YAML (repo)."""
+    if not pack:
+        return []
+    folder = Path(root) / "config" / "packs"
+    for ext in (".json", ".yaml"):
+        if (folder / f"{pack}{ext}").exists():
+            return [folder / f"{pack}{ext}"]
+    raise ValueError(f"lintel couldn't find the rule pack \"{pack}\".")
+
+
+def _guide(root: str, pack: str = "", extra_rules_json: str = "[]") -> dict[str, Any]:
+    guide = with_packs(load_styleguide(_config(root)["paths"]["styleguide"]), _pack_paths(root, pack))
+    return {**guide, "phrases": [*guide["phrases"], *_clean_rules(extra_rules_json)]}
+
+
 def _ok(data: dict[str, Any]) -> str:
     return json.dumps({"ok": True, **data}, ensure_ascii=False)
 
@@ -54,35 +71,39 @@ def _error(message: str) -> str:
     return json.dumps({"ok": False, "error": message}, ensure_ascii=False)
 
 
-def standard(root: str) -> str:
+def standard(root: str, pack: str = "") -> str:
     """Summarize the style guide so the page can show what it checks."""
-    guide = load_styleguide(_config(root)["paths"]["styleguide"])
-    phrases = [{"id": r["id"], "severity": r["severity"], "why": r["why"], "examples": r["match"][:3]}
+    guide = _guide(root, pack)
+    phrases = [{"id": r["id"], "severity": r["severity"], "why": r["why"], "examples": r.get("match", [])[:3]}
                for r in guide.get("phrases", [])]
+    casing = [r["name"] for r in guide.get("casing", [])]
+    note = load_data(_pack_paths(root, pack)[0]).get("source_note", "") if pack else ""
     terms = [{"id": r["id"], "severity": r["severity"], "why": r["why"], "preferred": r["preferred"], "avoid": r["avoid"]}
              for r in guide.get("terminology", [])]
-    return _ok({"phrases": phrases, "terms": terms, "structure": guide.get("structure", {})})
+    return _ok({"phrases": phrases, "terms": terms, "casing": casing, "source_note": note, "structure": guide.get("structure", {})})
 
 
-def lint_reply(root: str, text: str, locale: str = "en", extra_rules_json: str = "[]") -> str:
+def lint_reply(root: str, text: str, locale: str = "en", extra_rules_json: str = "[]",
+               pack: str = "", kind: str = "reply") -> str:
     if not text.strip():
-        return _error("Paste an agent reply to check.")
+        return _error("Paste some text to check.")
     try:
-        guide = load_styleguide(_config(root)["paths"]["styleguide"])
-        guide = {**guide, "phrases": [*guide.get("phrases", []), *_clean_rules(extra_rules_json)]}
-        findings = lint_text(text, guide, locale)
+        findings = lint_text(text, _guide(root, pack, extra_rules_json), locale, kind=kind if kind in KINDS else "reply")
     except ValueError as e:
         return _error(str(e))
     return _ok({"findings": [f.to_dict() for f in findings]})
 
 
 def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: str = "",
-              labels_text: str = "", extra_rules_json: str = "[]") -> str:
+              labels_text: str = "", extra_rules_json: str = "[]", pack: str = "") -> str:
     """Run the full ladder. Empty cases_text means use the sample cases."""
     if not traces_text.strip():
-        return _error("Add a traces file to check.")
+        return _error("Add a file of conversations to check.")
     cfg = _config(root)
-    extra = _clean_rules(extra_rules_json)
+    try:
+        extra = [r for p in _pack_paths(root, pack) for r in load_data(p).get("phrases", [])] + _clean_rules(extra_rules_json)
+    except ValueError as e:
+        return _error(str(e))
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         (t / "traces.jsonl").write_text(traces_text, encoding="utf-8")
@@ -118,8 +139,8 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
     })
 
 
-def sample(root: str, extra_rules_json: str = "[]") -> str:
+def sample(root: str, extra_rules_json: str = "[]", pack: str = "") -> str:
     root = Path(root)
     read = lambda p: (root / p).read_text(encoding="utf-8")
     return run_check(str(root), read("runs/candidate.jsonl"), read("runs/baseline.jsonl"), "",
-                     read("labels/human_labels.jsonl"), extra_rules_json)
+                     read("labels/human_labels.jsonl"), extra_rules_json, pack)

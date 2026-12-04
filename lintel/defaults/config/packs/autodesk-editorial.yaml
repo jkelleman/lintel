@@ -1,0 +1,78 @@
+# Rule pack: Autodesk editorial guidance (public sources)
+#
+# Rules drawn from Autodesk's public writing guidance, for teams that want
+# agent replies to follow it. lintel is independent and not affiliated with Autodesk.
+#
+# Sources
+#   Autodesk Brand Hub, Editorial style guide: https://brand.autodesk.com/voice-system/editorial-style-guide/
+#   Autodesk Community style guide:            https://forums.autodesk.com/t5/style-guide/bg-p/style-guide
+#   Autodesk web content standards:            https://brand-stg.autodesk.com/web-standards/web-content
+#
+# Also in the starter rules: short sentences, plain language, active voice,
+# and no exclamation points.
+
+name: Autodesk editorial guidance
+source_note: Based on public guidance in Autodesk's Brand Hub editorial style guide, web content standards, and Community style guide.
+
+phrases:
+  - id: adsk.serial-comma
+    pattern: '\b[\w-]+, [\w-]+ (?:and|or) [\w-]+'
+    severity: minor
+    locales: [en]
+    why: "Autodesk's editorial style guide uses the serial comma: a comma before \"and\" or \"or\" in a series. (Brand Hub)"
+    suggest: Add a comma before "and" or "or" in the series, as in "red, white, and blue."
+
+  - id: adsk.em-dash-spacing
+    pattern: '\s[—–]\s'
+    severity: minor
+    locales: [en]
+    why: An em dash takes no spaces on either side. (Brand Hub)
+    suggest: Close up the em dash, as in "export—then".
+
+  - id: adsk.double-dash
+    pattern: '\w--\w|\s--\s'
+    severity: minor
+    locales: [en]
+    why: Two hyphens don't stand in for an em dash. (Brand Hub)
+    suggest: Use an em dash (—) with no spaces, or split the sentence.
+
+  - id: adsk.ampersand
+    pattern: '\s&\s'
+    severity: minor
+    locales: [en]
+    why: Write "and" instead of an ampersand, except in Autodesk collection names. (Brand Hub)
+    suggest: Replace "&" with "and".
+
+  - id: adsk.latin-abbreviations
+    match: ["e.g.", "i.e.", "etc."]
+    severity: minor
+    locales: [en]
+    why: Latin abbreviations are hard to read and translate. (Autodesk Community style guide)
+    suggest: Write "for example" or "that is," or name every item in the list.
+
+  - id: adsk.idioms
+    match: ["piece of cake", "touch base", "low-hanging fruit", "out of the box", "no-brainer", "hit the ground running", "ballpark", "ducks in a row", "move the needle", "circle back", "all set"]
+    severity: minor
+    locales: [en]
+    why: Idioms can lose their meaning across cultures and don't translate well. (Autodesk Community style guide)
+    suggest: Say it literally, in plain words.
+
+  - id: adsk.third-person
+    pattern: '\b(?:Autodesk|[Tt]he company) (?:recommends|suggests|requires|offers|provides|believes)\b|\b[Tt]he company''s\b'
+    severity: minor
+    locales: [en]
+    why: 'Autodesk''s web content standards use "we" for Autodesk, except in legal content.'
+    suggest: Write "we recommend" or "we offer."
+
+# Exact casing and spacing for product and feature names.
+casing:
+  - {name: AutoCAD}
+  - {name: Revit}
+  - {name: Civil 3D}
+  - {name: 3ds Max}
+  - {name: Navisworks}
+  - {name: ViewCube}
+  - {name: DesignCenter}
+  - {name: Forma}
+  - {name: Fusion}
+  - {name: Inventor}

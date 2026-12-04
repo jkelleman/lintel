@@ -12,7 +12,8 @@ import sys
 from pathlib import Path
 
 from .calibrate import calibrate
-from .lint import lint_text, load_styleguide
+from .data import load_data
+from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
 from .report import compare, to_html, to_markdown, write_reports
 from .runner import evaluate, gate, load_config, summarize
@@ -28,13 +29,13 @@ def _print_findings(fs) -> None:
 
 def cmd_lint(a, cfg) -> int:
     text = Path(a.text).read_text(encoding="utf-8") if Path(a.text).is_file() else a.text
-    guide = load_styleguide(cfg["paths"]["styleguide"])
+    guide = with_packs(load_styleguide(cfg["paths"]["styleguide"]), a.pack or [])
     if a.lines:
         # One string per line, such as UI strings or error messages exported from a CMS.
         fs = []
         for n, line in enumerate(text.splitlines(), start=1):
             if line.strip():
-                found = lint_text(line, guide, a.locale)
+                found = lint_text(line, guide, a.locale, kind=a.kind)
                 if found:
                     print(f"line {n}: {line.strip()[:80]}")
                     _print_findings(found)
@@ -42,15 +43,16 @@ def cmd_lint(a, cfg) -> int:
         if not fs:
             print("✓ no findings")
     else:
-        fs = lint_text(text, guide, a.locale)
+        fs = lint_text(text, guide, a.locale, kind=a.kind)
         _print_findings(fs)
     return 1 if any(f.severity in ("blocker", "major") for f in fs) else 0
 
 
 def cmd_run(a, cfg) -> int:
     layers = tuple(a.layers.split(",")) if a.layers else LAYERS
-    run = evaluate(a.traces, cfg, a.judge, layers)
-    base = evaluate(a.baseline, cfg, a.judge, layers) if a.baseline else None
+    extra = [r for p in (a.pack or []) for r in load_data(p).get("phrases", [])]
+    run = evaluate(a.traces, cfg, a.judge, layers, extra_phrases=extra)
+    base = evaluate(a.baseline, cfg, a.judge, layers, extra_phrases=extra) if a.baseline else None
     diff = compare(base, run) if base else None
     calib = None
     if a.labels and Path(a.labels).is_file() and "judge" in layers:
@@ -132,7 +134,9 @@ def main(argv=None) -> int:
     l = sub.add_parser("lint", help="Run the style guide on a string or file")
     l.add_argument("text")
     l.add_argument("--locale", default="en")
-    l.add_argument("--lines", action="store_true", help="check each line on its own, e.g. a file of UI strings")
+    l.add_argument("--lines", action="store_true", help="check each line on its own, such as a file of UI strings")
+    l.add_argument("--kind", choices=KINDS, default="reply", help="what the text is: an agent reply or a UI string")
+    l.add_argument("--pack", action="append", help="add a rule pack, such as config/packs/autodesk-editorial.yaml")
 
     r = sub.add_parser("run", help="Run the full ladder on a trace file")
     r.add_argument("traces")
@@ -143,6 +147,7 @@ def main(argv=None) -> int:
     r.add_argument("--out", default="reports")
     r.add_argument("--name")
     r.add_argument("--no-gate", action="store_true", help="always exit 0")
+    r.add_argument("--pack", action="append", help="add a rule pack's phrase rules")
 
     c = sub.add_parser("calibrate", help="Check judge agreement with human labels")
     c.add_argument("traces", nargs="+")
