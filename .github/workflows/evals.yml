@@ -33,3 +33,24 @@ jobs:
         with:
           name: lintel-report
           path: reports/ci/
+
+  action-self-test:
+    # Runs this repo's own GitHub Action on the sample data. The sample candidate
+    # should be held, so the test checks that the action reports ship=false.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        id: lintel
+        with:
+          traces: runs/candidate.jsonl
+          baseline: runs/baseline.jsonl
+          fail-on-hold: "false"
+          report-name: action-self-test
+      - name: Check the action's outputs
+        env:
+          SHIP: ${{ steps.lintel.outputs.ship }}
+          PASS_RATE: ${{ steps.lintel.outputs.pass-rate }}
+        run: |
+          echo "ship=$SHIP pass-rate=$PASS_RATE"
+          test "$SHIP" = "false"

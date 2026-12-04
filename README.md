@@ -104,7 +104,7 @@ python -m lintel lint "Simply click on Export. It's guaranteed to work!"
 python -m lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl
 ```
 
-`run` writes an HTML report to `reports/`. lintel runs offline by default. Add `--judge claude` to use Claude as the judge (needs `pip install -e ".[claude]"` and an API key).
+`run` writes an HTML report to `reports/`. To check every pull request, add the [GitHub Action](docs/ROADMAP.md#phase-3-github-action). lintel runs offline by default. Add `--judge claude` to use Claude as the judge (needs `pip install -e ".[claude]"` and an API key).
 
 ## About this project
 

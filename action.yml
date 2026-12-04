@@ -1,0 +1,122 @@
+name: lintel
+description: Tests your AI agent before it ships. Checks agent conversations against content-owned rules and decides ship or hold.
+author: Jen Kelleman
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  traces:
+    description: Path to the JSONL traces for the agent version under test.
+    required: true
+  baseline:
+    description: Path to JSONL traces for the current version. Adds a per-case comparison and gates high-risk regressions.
+    required: false
+    default: ""
+  config:
+    description: Path to lintel.yaml. Run `lintel init` locally to create one with starter rules.
+    required: false
+    default: lintel.yaml
+  labels:
+    description: Path to human labels (JSONL) for judge calibration.
+    required: false
+    default: ""
+  judge:
+    description: "heuristic (offline, default) or claude (needs ANTHROPIC_API_KEY in the job's environment)"
+    required: false
+    default: heuristic
+  fail-on-hold:
+    description: Fail the job when the gate says hold.
+    required: false
+    default: "true"
+  report-name:
+    description: Name for the report files and the uploaded artifact.
+    required: false
+    default: lintel-report
+  python-version:
+    description: Python version to run lintel with.
+    required: false
+    default: "3.12"
+
+outputs:
+  ship:
+    description: "true if the gate says ship, false if it says hold"
+    value: ${{ steps.result.outputs.ship }}
+  pass-rate:
+    description: Share of cases that passed, from 0 to 1.
+    value: ${{ steps.result.outputs.pass-rate }}
+  report:
+    description: Path to the HTML report.
+    value: ${{ steps.result.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install lintel
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        JUDGE: ${{ inputs.judge }}
+      run: |
+        if [ "$JUDGE" = "claude" ]; then
+          pip install --quiet "${ACTION_PATH}[claude]"
+        else
+          pip install --quiet "${ACTION_PATH}"
+        fi
+
+    - name: Run lintel
+      shell: bash
+      env:
+        TRACES: ${{ inputs.traces }}
+        BASELINE: ${{ inputs.baseline }}
+        CONFIG: ${{ inputs.config }}
+        LABELS: ${{ inputs.labels }}
+        JUDGE: ${{ inputs.judge }}
+        NAME: ${{ inputs.report-name }}
+      run: |
+        if [ ! -f "$CONFIG" ]; then
+          echo "::error::lintel couldn't find $CONFIG. Run 'lintel init' in your repo to create starter rules, or set the config input."
+          exit 1
+        fi
+        args=(--config "$CONFIG" run "$TRACES" --judge "$JUDGE" --out lintel-report --name "$NAME" --no-gate)
+        [ -n "$BASELINE" ] && args+=(--baseline "$BASELINE")
+        [ -n "$LABELS" ] && args+=(--labels "$LABELS")
+        lintel "${args[@]}"
+
+    - name: Read the result
+      id: result
+      shell: bash
+      env:
+        NAME: ${{ inputs.report-name }}
+      run: |
+        python - <<'PY'
+        import json, os
+        name = os.environ["NAME"]
+        data = json.load(open(f"lintel-report/{name}.json"))
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"ship={'true' if data['gate']['ship'] else 'false'}\n")
+            out.write(f"pass-rate={data['summary']['pass_rate']}\n")
+            out.write(f"report=lintel-report/{name}.html\n")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write(open(f"lintel-report/{name}.md").read())
+        PY
+
+    - name: Upload the report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.report-name }}
+        path: lintel-report/
+
+    - name: Apply the gate
+      if: inputs.fail-on-hold == 'true' && steps.result.outputs.ship != 'true'
+      shell: bash
+      env:
+        NAME: ${{ inputs.report-name }}
+      run: |
+        echo "::error::lintel's gate says HOLD. Open the job summary or the $NAME artifact to see why."
+        exit 1

@@ -45,15 +45,28 @@ This page covers how lintel gets into people's hands, and what it learns to do n
 **Goal:** a team adds lintel to its CI in a few lines.
 
 ```yaml
-- uses: jkelleman/lintel@v0
+- uses: actions/checkout@v4
+- uses: jkelleman/lintel@main
   with:
     traces: runs/candidate.jsonl
     baseline: runs/baseline.jsonl
 ```
 
-The action installs lintel, runs the checks, fails the job when the gate says hold, and uploads the HTML report as a build artifact. It's defined in [`action.yml`](../action.yml), and this repo's own CI runs it on every push.
+The action installs lintel, runs the checks, writes the report into the job summary, uploads the HTML report as a build artifact, and fails the job when the gate says hold. Its outputs (`ship`, `pass-rate`, `report`) let later steps react to the result. It's defined in [`action.yml`](../action.yml), and this repo's CI runs it on every push.
 
-**Later:** list it on the GitHub Marketplace.
+The repo using the action needs a `lintel.yaml` with its rules. Running `lintel init` once creates one with starter rules.
+
+| Input | Default | What it does |
+|---|---|---|
+| `traces` | (required) | JSONL traces for the version under test |
+| `baseline` | none | JSONL traces for the current version, for per-case comparison |
+| `config` | `lintel.yaml` | Path to the config |
+| `labels` | none | Human labels for judge calibration |
+| `judge` | `heuristic` | `claude` uses Claude as the judge; set `ANTHROPIC_API_KEY` as a secret in the job's `env` |
+| `fail-on-hold` | `true` | Fail the job when the gate says hold |
+| `report-name` | `lintel-report` | Name for the report files and artifact |
+
+**Later:** tag a `v0` release so teams can pin a version, and list the action on the GitHub Marketplace.
 
 ### Phase 4: desktop app
 
