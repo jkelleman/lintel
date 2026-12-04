@@ -6,9 +6,9 @@ This page covers how lintel gets into people's hands, and what it learns to do n
 
 | Phase | Option | Who it's for | How they use it | Status |
 |---|---|---|---|---|
-| 1 | **Web app** | Content designers, reviewers, hiring managers | Open a link, paste a reply or upload conversations, read the report | Live |
+| 1 | **Web app** | Content designers, reviewers, hiring managers | Open a link, paste a reply or upload conversations, read the report | Built |
 | 2 | **Python package** | Engineers | `pip install lintel-evals`, then run `lintel` commands | Ready to publish |
-| 3 | **GitHub Action** | Engineering teams | Add a few lines to a CI workflow | Ready to use |
+| 3 | **GitHub Action** | Engineering teams | Add a few lines to a CI workflow | Built |
 | 4 | **Desktop app** | People who prefer not to use a terminal | Download and double-click | Later |
 
 ### Phase 1: web app
