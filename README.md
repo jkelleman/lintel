@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/card.gif" alt="Lintel: a release gate for agent replies. Stops an AI assistant from shipping if it claims a task worked when it didn’t. Animation: 12 blue squares for passing cases, 2 gray for failing ones, then a yellow Held tag." width="100%">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/card.png"><img src="docs/assets/card.gif" alt="Lintel: a release gate for agent replies. Stops an AI assistant from shipping if it claims a task worked when it didn’t. Animation: 12 blue squares for passing cases, 2 gray for failing ones, then a yellow Held tag." width="100%"></picture>
 </p>
 
 <p align="center">
