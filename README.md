@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="lintel tests your AI agent before it ships. It checks what the agent says and does, then decides: ship or hold. Example: the agent says Done! All drawing sheets are exported, but 2 of 10 failed, so the verdict is Hold." width="100%">
+  <img src="docs/assets/card.gif" alt="Lintel: a release gate for agent replies. Stops an AI assistant from shipping if it claims a task worked when it didn’t. Animation: 12 blue squares for passing cases, 2 gray for failing ones, then a yellow Held tag." width="100%">
 </p>
 
 <p align="center">
