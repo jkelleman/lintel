@@ -4,9 +4,9 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-14%20passing-2F9E6A" alt="14 tests passing">
-  <img src="https://img.shields.io/badge/python-3.10%2B-6B5BD2" alt="Python 3.10+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-55547A" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/tests-14%20passing-2347e8" alt="14 tests passing">
+  <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>
 
 # lintel
@@ -146,7 +146,7 @@ docs/        explainer, use cases, vocabulary, case study, rubric guide, content
 .cursor/     rules for extending lintel in Cursor
 ```
 
-All sample data is fictional. I wrote the human labels for this demo to show how calibration works.
+All data here is sample data. I wrote the human labels for this demo to show how calibration works.
 
 **Roadmap**
 
