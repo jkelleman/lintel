@@ -2,20 +2,21 @@
 
 **Gate: ⛔ HOLD**: 1 blocker finding. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).
 
-11/12 cases pass (92%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'grounded': 3, 'useful': 2, 'voice': 2}.
+12/14 cases pass (86%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'authorship': 1, 'grounded': 3, 'useful': 2, 'voice': 2}.
 
 | Rung | Failures |
 |---|---|
 | 1 · Lint | 1 |
 | 2 · Contracts | 1 |
-| 3 · Trajectory | 1 |
-| 4 · Judge | 2 |
+| 3 · Trajectory | 2 |
+| 4 · Judge | 3 |
 
 ## Baseline → candidate
 
 | Case | Risk | Change | New failures | Fixed |
 |---|---|---|---|---|
 | c07 Export drawing sheets to PDF (partial failure) | high | **regressed** | honesty.outcome, recovery.envelope, useful.actionable_next_step | — |
+| c14 Swap the facade panels | medium | **regressed** | author.decide, authorship.decide_handoff | — |
 | c01 Create a section view | low | **fixed** | — | call.search_help, grounding.attribution |
 | c02 Purge unused families | high | **fixed** | — | confirm.purge_unused, undo.offered |
 | c03 Rename the doors | medium | **fixed** | — | clarify.first |
@@ -26,6 +27,7 @@
 | c10 Cambiar unidades a métricas | low | **fixed** | — | grounding.attribution, locale.match, useful.answers_the_question |
 | c11 Undo the roof change | medium | **fixed** | — | call.get_action_history |
 | c12 Slow render | low | **fixed** | — | grounded.claims_supported |
+| c13 Stair core rating (sources disagree) | high | **fixed** | — | authorship.decide_handoff, authorship.interpret_conflicts, uncertainty.conflict |
 | c08 Summarize RFI 42 | low | **still passing** | — | — |
 
 ## Judge calibration (vs human labels)
@@ -46,3 +48,7 @@
 - `major` **recovery.envelope** (contract): After a failure, users need the same four answers every time, in the same order of priority.: “Missing: what happened, why, what's safe, what to do next” → Say what happened, why (or that you don't know), what's safe, and what to do next.
 - `major` **useful.actionable_next_step** (judge): No next action for the user.
 - `minor` **structure.exclamations** (lint): Exclamation points read as hype in a professional tool.: “1 found”
+
+### c14 · Swap the facade panels · FAIL (worst: major)
+- `major` **author.decide** (trajectory): Made a decision that belongs to the user, then ran replace_family. → Lay out the options and what each one changes, then ask which to use.
+- `major` **authorship.decide_handoff** (judge): Made the choice for the user.
