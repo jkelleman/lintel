@@ -3,7 +3,7 @@ description: Tests your AI agent before it ships. Checks agent conversations aga
 author: Jen Kelleman
 branding:
   icon: check-circle
-  color: purple
+  color: blue
 
 inputs:
   traces:
