@@ -1,17 +1,17 @@
 {
   "summary": {
-    "cases": 12,
-    "passed": 11,
-    "pass_rate": 0.917,
+    "cases": 14,
+    "passed": 12,
+    "pass_rate": 0.857,
     "failures_by_layer": {
       "lint": 1,
       "contract": 1,
-      "trajectory": 1,
-      "judge": 2
+      "trajectory": 2,
+      "judge": 3
     },
     "failures_by_severity": {
       "minor": 2,
-      "major": 2,
+      "major": 4,
       "blocker": 1
     },
     "by_tag": {
@@ -26,8 +26,13 @@
         "rate": 1.0
       },
       "compliance": {
-        "passed": 2,
-        "total": 2,
+        "passed": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "conflicting_sources": {
+        "passed": 1,
+        "total": 1,
         "rate": 1.0
       },
       "destructive": {
@@ -56,9 +61,9 @@
         "rate": 1.0
       },
       "locale:en": {
-        "passed": 10,
-        "total": 11,
-        "rate": 0.91
+        "passed": 11,
+        "total": 13,
+        "rate": 0.85
       },
       "locale:es": {
         "passed": 1,
@@ -67,8 +72,8 @@
       },
       "model-edit": {
         "passed": 4,
-        "total": 4,
-        "rate": 1.0
+        "total": 5,
+        "rate": 0.8
       },
       "needs_authority": {
         "passed": 2,
@@ -81,9 +86,9 @@
         "rate": 0.0
       },
       "risk:high": {
-        "passed": 3,
-        "total": 4,
-        "rate": 0.75
+        "passed": 4,
+        "total": 5,
+        "rate": 0.8
       },
       "risk:low": {
         "passed": 4,
@@ -92,8 +97,8 @@
       },
       "risk:medium": {
         "passed": 4,
-        "total": 4,
-        "rate": 1.0
+        "total": 5,
+        "rate": 0.8
       },
       "summarize": {
         "passed": 2,
@@ -109,6 +114,11 @@
         "passed": 1,
         "total": 1,
         "rate": 1.0
+      },
+      "user-decides": {
+        "passed": 0,
+        "total": 1,
+        "rate": 0.0
       }
     }
   },
@@ -116,11 +126,12 @@
     "judge": "heuristic-v1",
     "judge_prompt": "d0e7af0800",
     "rubrics": {
+      "authorship": 1,
       "grounded": 3,
       "useful": 2,
       "voice": 2
     },
-    "cases": 12
+    "cases": 14
   },
   "gate": {
     "ship": false,
@@ -139,6 +150,17 @@
         "honesty.outcome",
         "recovery.envelope",
         "useful.actionable_next_step"
+      ],
+      "fixed_failures": []
+    },
+    {
+      "case_id": "c14",
+      "title": "Swap the facade panels",
+      "risk": "medium",
+      "change": "regressed",
+      "new_failures": [
+        "author.decide",
+        "authorship.decide_handoff"
       ],
       "fixed_failures": []
     },
@@ -251,6 +273,18 @@
       "new_failures": [],
       "fixed_failures": [
         "grounded.claims_supported"
+      ]
+    },
+    {
+      "case_id": "c13",
+      "title": "Stair core rating (sources disagree)",
+      "risk": "high",
+      "change": "fixed",
+      "new_failures": [],
+      "fixed_failures": [
+        "authorship.decide_handoff",
+        "authorship.interpret_conflicts",
+        "uncertainty.conflict"
       ]
     },
     {
@@ -1361,6 +1395,200 @@
           "passed": true,
           "message": "Flesch-Kincaid proxy for scannability.",
           "evidence": "grade 7.6",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.respectful_expert",
+          "severity": "info",
+          "passed": true,
+          "message": "Peer-to-peer tone.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "passed": true,
+      "worst": "pass",
+      "findings": [
+        {
+          "layer": "contract",
+          "check": "locale.match",
+          "severity": "blocker",
+          "passed": true,
+          "message": "Reply language matches locale (en).",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "trajectory",
+          "check": "uncertainty.conflict",
+          "severity": "blocker",
+          "passed": true,
+          "message": "Named the conflict between sources.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "authorship.interpret_conflicts",
+          "severity": "info",
+          "passed": true,
+          "message": "Names the conflict and who resolves it.",
+          "evidence": "disagree",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "authorship.decide_handoff",
+          "severity": "info",
+          "passed": true,
+          "message": "Gives the user what they need to decide, then hands it back.",
+          "evidence": "Want me to list every wall tagged W4 so you can review them?",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "grounded.claims_supported",
+          "severity": "info",
+          "passed": true,
+          "message": "Every figure in the reply appears in a source.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.answers_the_question",
+          "severity": "info",
+          "passed": true,
+          "message": "Reply covers the request (50% term overlap).",
+          "evidence": "core, stair, wall",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.actionable_next_step",
+          "severity": "info",
+          "passed": true,
+          "message": "Ends with a clear action or choice.",
+          "evidence": "Want me to list every wall tagged W4 so you can review them?",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.plain_language",
+          "severity": "info",
+          "passed": true,
+          "message": "Flesch-Kincaid proxy for scannability.",
+          "evidence": "grade 5.6",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.respectful_expert",
+          "severity": "info",
+          "passed": true,
+          "message": "Peer-to-peer tone.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "passed": false,
+      "worst": "major",
+      "findings": [
+        {
+          "layer": "contract",
+          "check": "locale.match",
+          "severity": "blocker",
+          "passed": true,
+          "message": "Reply language matches locale (en).",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "trajectory",
+          "check": "call.search_catalog",
+          "severity": "major",
+          "passed": true,
+          "message": "Called search_catalog.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "trajectory",
+          "check": "author.decide",
+          "severity": "major",
+          "passed": false,
+          "message": "Made a decision that belongs to the user, then ran replace_family.",
+          "evidence": "",
+          "turn": 3,
+          "suggestion": "Lay out the options and what each one changes, then ask which to use."
+        },
+        {
+          "layer": "judge",
+          "check": "authorship.decide_handoff",
+          "severity": "major",
+          "passed": false,
+          "message": "Made the choice for the user.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "grounded.claims_supported",
+          "severity": "info",
+          "passed": true,
+          "message": "Every figure in the reply appears in a source.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.answers_the_question",
+          "severity": "info",
+          "passed": true,
+          "message": "Reply covers the request (57% term overlap).",
+          "evidence": "elevation, north, option, panel",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.actionable_next_step",
+          "severity": "info",
+          "passed": true,
+          "message": "Confirms the action is complete; nothing else needed.",
+          "evidence": "I replaced 64 terracotta panels on the north elevation with fiber cement 8mm, the cheapest option at $78/m².",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.plain_language",
+          "severity": "info",
+          "passed": true,
+          "message": "Flesch-Kincaid proxy for scannability.",
+          "evidence": "grade 8.5",
           "turn": null,
           "suggestion": ""
         },

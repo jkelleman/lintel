@@ -5,24 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lintel: tests your AI agent before it ships</title>
 <meta name="description" content="lintel checks what an AI agent says and does, then decides whether a new version can ship.">
-<style>
-@font-face{font-family:Nunito;font-weight:400;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+<style>@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:600;font-display:swap;src:url(fonts/geist-mono-600.woff2) format("woff2")}
+
 :root{--mint:#f7f6f2;--ink:#1a1a1a;--soft:#5b5b57;--violet:#2347e8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--mint);color:var(--ink);font:18px/1.55 Nunito,ui-rounded,system-ui,sans-serif}
+body{margin:0;background:var(--mint);color:var(--ink);font:18px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:980px;margin:0 auto;padding:40px 20px 72px}
 img{display:block;width:100%;height:auto;border-radius:24px}
 p{max-width:62ch;color:var(--soft)}
 .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;padding:0;list-style:none}
-.links a{display:inline-block;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;border-radius:999px;padding:10px 20px;border:2px solid transparent}
+.links a{display:inline-block;background:#fff;color:var(--ink);font-weight:600;text-decoration:none;border-radius:999px;padding:10px 20px;border:2px solid transparent}
 .links a:hover,.links a:focus-visible{border-color:var(--violet);color:var(--violet);outline:none}
 </style>
 </head>
 <body>
 <main>
-  <img src="assets/banner.png" alt="lintel tests your AI agent before it ships. It checks what the agent says and does, then decides: ship or hold.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/card.png"><img src="assets/card.gif" width="960" height="480" alt="Lintel: a release gate for agent replies. Stops an AI assistant from shipping if it claims a task worked when it didn’t. Animation: 12 blue squares for passing cases, 2 gray for failing ones, then a yellow Held tag."></picture>
   <p>lintel reads what an AI agent said and what it did, marks the problems the way an editor marks up a draft, and decides whether a new version is ready to release. Content designers write the rules in plain YAML. Engineers run it in CI.</p>
   <ul class="links">
     <li><a href="app.html">Try it in your browser</a></li>

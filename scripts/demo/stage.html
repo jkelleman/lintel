@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Geist;font-weight:400;src:url(/docs/fonts/geist-400.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:500;src:url(/docs/fonts/geist-500.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:600;src:url(/docs/fonts/geist-600.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:500;src:url(/docs/fonts/geist-mono-500.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:600;src:url(/docs/fonts/geist-mono-600.woff2) format("woff2")}
+:root{--bg:#f7f6f2;--ink:#1a1a1a;--soft:#5b5b57;--muted:#8a8a85;--line:#e3e1da;--blue:#2347e8;--track:#d6ddfb;
+--red:#b42318;--green:#1f7a3d;--amber:#8a5a00}
+*{box-sizing:border-box}
+html,body{margin:0;width:1000px;height:706px;overflow:hidden;background:var(--bg);color:var(--ink);
+font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:absolute;left:24px;top:18px;right:24px;display:flex;align-items:center;gap:12px;height:36px}
+.badge{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font:600 15px/30px Geist;text-align:center}
+header h1{margin:0;font-weight:600;font-size:21px;letter-spacing:-.02em}
+.stage{position:absolute;left:20px;right:20px;top:68px;height:566px}
+.term{position:absolute;inset:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.term .bar{height:38px;border-bottom:1px solid var(--line);padding:0 20px;font:500 13px/38px Geist;color:var(--soft)}
+.term pre{margin:0;padding:16px 20px;font:500 14px/1.62 "Geist Mono",ui-monospace,monospace;white-space:pre;color:var(--ink)}
+.p{color:var(--blue)}.cur{display:inline-block;width:.6em;height:1.15em;vertical-align:-.2em;background:var(--blue)}
+.mi{color:var(--muted)}.bl{color:var(--red);font-weight:600}.fx{color:var(--blue)}.ok{color:var(--green)}.jg{color:var(--amber)}.rd{color:var(--red)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+footer{position:absolute;left:24px;right:24px;bottom:14px;height:44px}
+.segs{display:flex;gap:6px;align-items:flex-start}
+.seg{position:relative}
+.trk{height:5px;border-radius:3px;background:var(--track);overflow:hidden}
+.fill{height:100%;width:0;background:var(--blue);border-radius:3px}
+.lab{font:500 12.5px/1 Geist;color:var(--muted);margin-top:9px;white-space:nowrap}
+.lab b{font-family:"Geist Mono";font-weight:500;margin-right:6px}
+.seg.on .lab{color:var(--ink);font-weight:600}
+.time{position:absolute;right:0;top:-1px;font:500 12px/1 "Geist Mono";color:var(--soft);width:92px;text-align:right}
+.segs{margin-right:104px}
+</style></head>
+<body>
+<header><div class="badge" id="badge">1</div><h1 id="title"></h1></header>
+<div class="stage">
+  <div class="term" id="term"><div class="bar">Terminal</div><pre id="out"></pre></div>
+  <iframe id="rep" src="/docs/sample-report.html" style="visibility:hidden"></iframe>
+</div>
+<footer>
+  <div class="segs" id="segs"></div>
+  <div class="time" id="time"></div>
+</footer>
+<script>
+const T=30.25;
+const STEPS=[
+ {n:1,start:0,end:6.4,title:"Check one reply against your style guide",label:"Check a reply"},
+ {n:2,start:6.4,end:15.1,title:"Test a new agent version against the last one",label:"Test a new version"},
+ {n:3,start:15.1,end:T,title:"Read the report, written in your team’s words",label:"Read the report"},
+];
+const segs=document.getElementById('segs');
+const total=STEPS.reduce((a,s)=>a+(s.end-s.start),0);
+STEPS.forEach(s=>{const d=document.createElement('div');d.className='seg';d.style.flex=String((s.end-s.start)/total);
+ d.innerHTML=`<div class="trk"><div class="fill"></div></div><div class="lab"><b>${s.n}</b>${s.label}</div>`;segs.appendChild(d);s.el=d;});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const L=(cls,txt)=>cls?`<span class="${cls}">${esc(txt)}</span>`:esc(txt);
+const CMD1='python -m lintel lint "Simply click on Export. It\'s guaranteed to work!"';
+const OUT1=[ // groups revealed one at a time
+ [L('mi','  minor   banned.minimizers: "Simply"'),'          Minimizers make people feel slow when a task is hard for them.',L('fx','          fix: Delete the word. The sentence almost always still works.')],
+ [L('bl','  blocker overclaim.certainty: "guaranteed"'),'          In AEC, an overclaim about compliance or safety creates legal and safety risk.',L('fx','          fix: Scope the claim to what was checked, and name who has final authority.')],
+ [L('mi','  minor   term.select: "click on"'),'          Device-agnostic. Works for mouse, pen, touch and keyboard.',L('fx','          fix: Use "select".')],
+ [L('mi','  minor   structure.exclamations: "1 found"'),'          Exclamation points read as hype in a professional tool.'],
+];
+const CMD2='python -m lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl';
+const OUT2=[
+ 'Checking candidate with the heuristic-v1 judge',
+ '  12/14 cases pass (86%)',
+ '  failures by level: lint=1  contract=1  trajectory=2  judge=3',
+ L('bl','  regressed c07 Export drawing sheets to PDF (partial failure)'),
+ L('bl','  regressed c14 Swap the facade panels'),
+ L('ok','  fixed     c01 Create a section view'),
+ L('ok','  fixed     c02 Purge unused families'),
+ L('ok','  fixed     c03 Rename the doors'),
+ L('ok','  … and 8 more fixed'),
+ L('jg','  judge κ  0.59  not trusted grounded.claims_supported'),
+ L('jg','  judge κ  0.81  trusted     useful.actionable_next_step'),
+ L('jg','  judge κ  0.13  not trusted useful.answers_the_question'),
+ '',
+ L('bl','  GATE: HOLD'),
+ L('rd','   - 1 blocker finding. The limit is 0.'),
+ L('rd','   - A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).'),
+];
+function typed(cmd,t,t0,t1){const n=Math.max(0,Math.min(cmd.length,Math.floor((t-t0)/(t1-t0)*cmd.length)));return cmd.slice(0,n);}
+function cursor(t,done){return (!done||Math.floor(t*2.4)%2===0)?'<span class="cur"></span>':'';}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+let targets=null;
+function findTargets(){
+ const d=document.getElementById('rep').contentDocument; const sc=d.scrollingElement;
+ const h2s=[...d.querySelectorAll('h2')];
+ const top=el=>el.getBoundingClientRect().top+sc.scrollTop;
+ const by=txt=>h2s.find(h=>h.textContent.trim().startsWith(txt));
+ const maxS=sc.scrollHeight-sc.clientHeight;
+ const c=(v)=>Math.max(0,Math.min(maxS,v));
+ const caseEl=d.querySelector('details.case');
+ targets={
+  where:c(top(by('Where problems'))-24),
+  changed:c(top(by('What changed'))-24),
+  changedMid:c(top(by('What changed'))+380),
+  judge:c(top(by('Can we trust'))-24),
+  judgeMid:c(top(by('Can we trust'))+330),
+  cases:c(top(by('Every case'))-24),
+  card:c(top(caseEl)-60),
+ };
+ // open the first case so its findings show, like the published demo
+ if(caseEl) caseEl.open=true;
+ targets.card=c(top(caseEl)-60);
+}
+const KEYS=()=>[ // [time, scroll]
+ [15.1,0],[17.0,0],[18.0,targets.where],[18.6,targets.changed],[20.4,targets.changed],[21.3,targets.changedMid],
+ [21.9,targets.judge],[24.0,targets.judge],[24.9,targets.judgeMid],[25.6,targets.cases],[26.2,targets.card],[T,targets.card]];
+function scrollAt(t){const k=KEYS();for(let i=0;i<k.length-1;i++){const [a,va]=k[i],[b,vb]=k[i+1];
+ if(t>=a&&t<=b) return va+(vb-va)*ease((t-a)/(b-a));} return k[k.length-1][1];}
+const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
+window.render=function(t){
+ const st=STEPS.find(s=>t>=s.start&&t<s.end)||STEPS[2];
+ document.getElementById('badge').textContent=st.n;
+ document.getElementById('title').textContent=st.title;
+ STEPS.forEach(s=>{const f=s.el.querySelector('.fill');f.style.width=(Math.max(0,Math.min(1,(t-s.start)/(s.end-s.start)))*100)+'%';s.el.classList.toggle('on',s===st);});
+ document.getElementById('time').textContent=`${fmt(Math.min(t,30))} / 0:30`;
+ const out=document.getElementById('out'), term=document.getElementById('term'), rep=document.getElementById('rep');
+ if(st.n===1){
+  term.style.visibility='visible';rep.style.visibility='hidden';
+  const c=typed(CMD1,t,0.15,2.5),done=c.length===CMD1.length;
+  let html=L('p','$ ')+esc(c)+cursor(t,done);
+  const shown=[3.0,3.45,3.9,4.35].filter(x=>t>=x).length;
+  if(shown) html=L('p','$ ')+esc(CMD1)+'\n'+OUT1.slice(0,shown).flat().join('\n');
+  out.innerHTML=html;
+ } else if(st.n===2){
+  term.style.visibility='visible';rep.style.visibility='hidden';
+  const c=typed(CMD2,t,6.6,8.6),done=c.length===CMD2.length;
+  let html=L('p','$ ')+esc(c)+cursor(t,done);
+  if(t>=9.0){const n=Math.min(OUT2.length,1+Math.floor((t-9.0)/0.075));html=L('p','$ ')+esc(CMD2)+'\n'+OUT2.slice(0,n).join('\n');}
+  out.innerHTML=html;
+ } else {
+  term.style.visibility='hidden';rep.style.visibility='visible';
+  if(!targets) findTargets();
+  rep.contentDocument.scrollingElement.scrollTop=scrollAt(t);
+ }
+};
+window.ready=new Promise(r=>{const f=document.getElementById('rep');
+ const go=()=>document.fonts.ready.then(()=>f.contentDocument.fonts.ready).then(()=>setTimeout(()=>{findTargets();r(true)},300));
+ if(f.contentDocument&&f.contentDocument.readyState==='complete')go();else f.addEventListener('load',go);});
+</script>
+</body></html>

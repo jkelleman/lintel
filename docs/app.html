@@ -6,29 +6,26 @@
 <title>lintel: check your AI agent's replies</title>
 <meta name="description" content="Paste a reply from your AI agent. lintel checks it against your team's content rules and shows you what to fix.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%236B5BD2%22/%3E%3Crect x=%226%22 y=%228%22 width=%2220%22 height=%224%22 rx=%221%22 fill=%22%23DFF3E8%22/%3E%3Crect x=%228%22 y=%2212%22 width=%223%22 height=%2212%22 fill=%22%23DFF3E8%22/%3E%3Crect x=%2221%22 y=%2212%22 width=%223%22 height=%2212%22 fill=%22%23DFF3E8%22/%3E%3C/svg%3E">
-<style>
-@font-face{font-family:Nunito;font-weight:400;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}
+<style>@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:600;font-display:swap;src:url(fonts/geist-mono-600.woff2) format("woff2")}
+
+@font-face{font-family:Kalam;font-weight:600;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}
 :root{--mint:#f7f6f2;--mint2:#efeef1;--ink:#1a1a1a;--soft:#5b5b57;--line:#e3e1da;--violet:#2347e8;--hi:#ffe066;--pen:#b42318;--leaf:#1f7a3d}
 *{box-sizing:border-box}
-body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.55 Nunito,ui-rounded,system-ui,sans-serif}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:860px;margin:0 auto;padding:36px 20px 80px}
-a{color:var(--violet);font-weight:700}
-h1{font-weight:900;font-size:42px;line-height:1.08;letter-spacing:-.8px;margin:8px 0 10px}
-h2{font-weight:900;font-size:24px;letter-spacing:-.3px;margin:0 0 6px}
+a{color:var(--violet);font-weight:600}
+h1{font-weight:500;font-size:42px;line-height:1.08;letter-spacing:-.025em;margin:8px 0 10px}
+h2{font-weight:600;font-size:24px;letter-spacing:-.3px;margin:0 0 6px}
 p{margin:0 0 12px}
 .soft{color:var(--soft)}
 .lede{font-size:20px;color:var(--soft);margin-bottom:22px;max-width:40ch}
-.brand{font-weight:900;font-size:22px;color:var(--soft);text-decoration:none}
+.brand{font-weight:600;font-size:22px;color:var(--soft);text-decoration:none}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
-.steps li{background:#fff;border-radius:20px;padding:14px 16px;counter-increment:s;font-weight:700;line-height:1.35}
-.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:900;margin-right:8px;font-size:15px}
+.steps li{background:#fff;border-radius:20px;padding:14px 16px;counter-increment:s;font-weight:600;line-height:1.35}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:600;margin-right:8px;font-size:15px}
 .steps span{display:block;font-weight:400;color:var(--soft);font-size:15px;margin-top:4px}
 .meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;color:var(--soft);margin:0 0 26px}
-.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .dot{width:10px;height:10px;border-radius:50%;background:#d6ddfb}
 .status[data-state="ready"] .dot{background:var(--leaf)}
 .status[data-state="error"] .dot{background:var(--pen)}
@@ -36,7 +33,7 @@ p{margin:0 0 12px}
 @keyframes pulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.status .dot{animation:none!important}}
 section{background:#fff;border-radius:28px;padding:26px;margin:0 0 18px}
-label{display:block;font-weight:800;margin:14px 0 6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
 .hint{font-weight:400;color:var(--soft);font-size:15px}
 textarea,input[type=text],select{width:100%;font:inherit;color:var(--ink);background:var(--mint2);border:2px solid transparent;border-radius:16px;padding:12px 14px}
 textarea{min-height:110px;resize:vertical}
@@ -44,7 +41,7 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--violet);
 input[type=file]{font:inherit;font-size:15px;max-width:100%}
 .row{display:grid;grid-template-columns:1fr 170px;gap:14px;align-items:end}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-button{font:inherit;font-weight:800;border:2px solid transparent;border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--violet);color:#fff}
+button{font:inherit;font-weight:600;border:2px solid transparent;border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--violet);color:#fff}
 button.quiet{background:var(--mint2);color:var(--ink)}
 button:hover{filter:brightness(1.06)}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
@@ -52,18 +49,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0}
 .chips .label{font-size:15px;color:var(--soft);margin-right:2px}
-.chips button{background:var(--mint2);color:var(--ink);font-weight:700;font-size:15px;padding:6px 14px}
+.chips button{background:var(--mint2);color:var(--ink);font-weight:600;font-size:15px;padding:6px 14px}
 .results{margin-top:18px}
 .results:empty{display:none}
 .finding{border-top:1px solid var(--line);padding:12px 0}
 .finding:first-of-type{border-top:0}
-.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13.5px;font-weight:800}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
 .blocker{background:#fdecea;color:#b42318}.major{background:#fff5d6;color:#8a5a00}.minor{background:var(--mint2);color:var(--soft)}
 .ship{background:#e8f5ec;color:#1f7a3d}.hold{background:#fdecea;color:#b42318}
-code{font:600 .8em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)}
-.fix{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--pen);font-size:20px;line-height:1.25;display:block;margin-top:4px}
+code{font:600 .8em "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)}
+.fix{font-family:Kalam,"Bradley Hand",cursive;font-weight:600;color:var(--pen);font-size:20px;line-height:1.25;display:block;margin-top:4px}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:4px;background:var(--mint2);border-radius:999px;width:max-content;max-width:100%}
-.kinds label{margin:0;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.kinds label{margin:0;font-weight:600;font-size:15px;padding:6px 14px;border-radius:999px;cursor:pointer}
 .kinds input{position:absolute;opacity:0;pointer-events:none}
 .kinds input:checked+span{background:#fff;color:var(--violet)}
 .kinds label span{display:block;padding:0;border-radius:999px}
@@ -71,7 +68,7 @@ code{font:600 .8em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)
 .kinds label:has(input:focus-visible){outline:3px solid var(--violet);outline-offset:2px}
 .pack{display:flex;gap:10px;align-items:flex-start;background:var(--mint2);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
 .pack input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--violet);flex:none}
-.pack label{margin:0;font-weight:800}
+.pack label{margin:0;font-weight:600}
 .pack p{margin:2px 0 0;color:var(--soft)}
 .preview{background:var(--mint2);border-radius:16px;padding:12px 14px;margin:8px 0 6px;white-space:pre-wrap}
 .preview mark{background:var(--hi);border-radius:4px;padding:0 2px;box-shadow:0 2px 0 var(--pen)}
@@ -79,14 +76,14 @@ code{font:600 .8em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)
 .color{display:flex;gap:8px;align-items:center}
 .color input[type=color]{width:48px;height:46px;border:0;border-radius:12px;padding:0;background:none;cursor:pointer}
 .sample{border-radius:16px;padding:18px;margin-top:16px;border:1px solid var(--line)}
-.sample .big{font-size:24px;font-weight:800}
-.ratio{font-size:30px;font-weight:900}
+.sample .big{font-size:24px;font-weight:600}
+.ratio{font-size:30px;font-weight:600}
 .checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
 .checks li{display:flex;gap:10px;align-items:center}
 .refs{font-size:15px;color:var(--soft);margin-top:12px}
-.clean{font-family:Kalam,"Bradley Hand",cursive;font-weight:700;color:var(--leaf);font-size:24px}
-.error{background:#fdecea;color:#8a1c12;border-radius:16px;padding:12px 16px;font-weight:700}
-.summary{font-size:20px;font-weight:800;margin-bottom:6px}
+.clean{font-family:Kalam,"Bradley Hand",cursive;font-weight:600;color:var(--leaf);font-size:24px}
+.error{background:#fdecea;color:#8a1c12;border-radius:16px;padding:12px 16px;font-weight:600}
+.summary{font-size:20px;font-weight:600;margin-bottom:6px}
 .rules{list-style:none;padding:0;margin:10px 0 0}
 .rules li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--mint2);border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:15px}
 .rules button{padding:4px 12px;font-size:14px;background:#fff;color:var(--ink)}
@@ -95,11 +92,11 @@ details.more>summary{cursor:pointer;list-style:none;padding:22px 26px;display:fl
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary h2{margin:0}
 details.more>summary span{color:var(--soft);font-size:15px;font-weight:400;display:block}
-details.more>summary::after{content:"+";font-weight:900;font-size:26px;color:var(--violet)}
+details.more>summary::after{content:"+";font-weight:600;font-size:26px;color:var(--violet)}
 details.more[open]>summary::after{content:"–"}
 .more-body{padding:0 26px 26px}
 details.inline{margin-top:14px}
-details.inline summary{cursor:pointer;font-weight:800;color:var(--violet)}
+details.inline summary{cursor:pointer;font-weight:600;color:var(--violet)}
 .std{font-size:15px;margin-top:8px;width:100%;border-collapse:collapse}
 .std td,.std th{text-align:left;padding:6px 10px 6px 0;vertical-align:top;border-bottom:1px solid var(--line)}
 .std th{color:var(--soft)}
@@ -349,7 +346,7 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
       ${g.reasons.length ? `<ul>${g.reasons.map(x => `<li>${esc(plainReason(x))}</li>`).join("")}</ul>` : ""}
       <div class="actions"><button type="button" class="quiet" data-download>Download the full report</button></div>
       <iframe title="Full lintel report" sandbox="allow-same-origin"></iframe>`;
-    const fonts = [400, 700, 800, 900].map(w => `@font-face{font-family:Nunito;font-weight:${w};src:url(fonts/nunito-latin-${w}-normal.woff2) format("woff2")}`).join("")
+    const fonts = '@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:600;font-display:swap;src:url(fonts/geist-mono-600.woff2) format("woff2")}'
       + `@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}`;
     const frame = box.querySelector("iframe");
     const fit = () => { try { frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px"; } catch (_) {} };
