@@ -5,27 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lintel demo</title>
 <style>
-@font-face{font-family:Nunito;font-weight:400;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:600;font-display:swap;src:url(fonts/geist-mono-600.woff2) format("woff2")}
 :root{--mint:#f7f6f2;--ink:#1a1a1a;--soft:#5b5b57;--violet:#2347e8;--hi:#ffe066;--pen:#b42318}
 *{box-sizing:border-box}
-body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.55 Nunito,ui-rounded,system-ui,sans-serif}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.6 Geist,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1040px;margin:0 auto;padding:40px 20px 72px}
-h1{font-weight:900;font-size:38px;letter-spacing:-.6px;line-height:1.1;margin:0 0 8px}
+h1{font-weight:500;font-size:44px;letter-spacing:-.025em;line-height:1.08;margin:0 0 12px}
 h1 mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;padding:0 2px}
 p{margin:0 0 20px;color:var(--soft);max-width:62ch}
-.note{font-family:Kalam,cursive;font-weight:700;color:var(--violet);font-size:22px}
+.note{font:600 12px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding:.3em .55em;margin-right:6px;background:linear-gradient(transparent 30%,rgba(255,224,102,.85) 30%,rgba(255,224,102,.85) 92%,transparent 92%);border-radius:2px;display:inline-block;vertical-align:2px}
 video{display:block;width:100%;height:auto;border-radius:22px;background:#fff}
 .chapters{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
-.chapters button{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:2px solid transparent;border-radius:999px;padding:8px 16px;cursor:pointer}
+.chapters button{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:2px solid transparent;border-radius:999px;padding:8px 16px;cursor:pointer}
 .chapters button:hover{border-color:var(--violet)}
 .chapters button[aria-current="true"]{background:var(--hi);color:var(--ink)}
 .chapters button[aria-current="true"] span{color:var(--ink)}
 .chapters button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-.chapters span{color:var(--soft);font-weight:400;margin-left:6px}
-a{color:var(--violet);font-weight:700}
+.chapters span{font:500 13px "Geist Mono",ui-monospace,monospace;color:var(--soft);margin-left:8px}
+a{color:var(--violet);font-weight:500;text-underline-offset:3px}
 </style>
 </head>
 <body>
