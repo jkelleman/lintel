@@ -64,17 +64,17 @@ flowchart LR
     G -->|a blocker or a<br/>high-risk regression| X["Hold"]
     G --> R["Report<br/>findings, evidence, fixes"]
 
-    classDef step fill:#FFFFFF,stroke:#6B5BD2,stroke-width:2px,color:#2B2A4C
-    classDef input fill:#DFF3E8,stroke:#2F9E6A,color:#2B2A4C
-    classDef ship fill:#DDF2E6,stroke:#2F9E6A,stroke-width:2px,color:#1F7A50
-    classDef hold fill:#FBE1EA,stroke:#E0457B,stroke-width:2px,color:#B3255A
-    classDef gate fill:#6B5BD2,stroke:#6B5BD2,color:#FFFFFF
+    classDef step fill:#FFFFFF,stroke:#2347E8,stroke-width:2px,color:#1A1A1A
+    classDef input fill:#F7F6F2,stroke:#C9C7BF,color:#1A1A1A
+    classDef ship fill:#E8F5EC,stroke:#1F7A3D,stroke-width:2px,color:#1F7A3D
+    classDef hold fill:#FDECEA,stroke:#B42318,stroke-width:2px,color:#B42318
+    classDef gate fill:#2347E8,stroke:#2347E8,color:#FFFFFF
     class L1,L2,L3,L4,C,R step
     class A,H,B input
     class S ship
     class X hold
     class G gate
-    style ladder fill:#F4FBF7,stroke:#2F9E6A,color:#2B2A4C
+    style ladder fill:#FFF8D6,stroke:#FFE066,color:#1A1A1A
 ```
 
 ### Who authors each step
@@ -189,9 +189,9 @@ flowchart LR
     M -.->|known limits| TC["Transparency card"]
     PA["Partner agents"] --> CI
 
-    classDef step fill:#FFFFFF,stroke:#6B5BD2,stroke-width:2px,color:#2B2A4C
-    classDef lintel fill:#6B5BD2,stroke:#6B5BD2,color:#FFFFFF
-    classDef soft fill:#DFF3E8,stroke:#2F9E6A,color:#2B2A4C
+    classDef step fill:#FFFFFF,stroke:#2347E8,stroke-width:2px,color:#1A1A1A
+    classDef lintel fill:#2347E8,stroke:#2347E8,color:#FFFFFF
+    classDef soft fill:#F7F6F2,stroke:#C9C7BF,color:#1A1A1A
     class W,D,B,RV,P,M,T step
     class CI lintel
     class TC,PA soft
