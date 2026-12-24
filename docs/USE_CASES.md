@@ -4,6 +4,17 @@ This page covers who uses lintel, when, and how. Each use case lists the people 
 
 Terms like drawing sheet, RFI and purge are defined in the [vocabulary](VOCABULARY.md).
 
+**Starting points for an Autodesk Assistant team**
+
+| What Autodesk has said publicly | Start with |
+|---|---|
+| Assistant will take action across workflows | [Require confirmation and undo](#9-require-confirmation-and-undo-for-write-actions) |
+| An AI Orchestrator will pick a model for each task | [Compare models](#2-compare-models-before-switching-or-routing) |
+| Customers and partners will connect their own agents | [Review a partner agent](#4-review-a-partner-or-third-party-agent) |
+| AI features are monitored after launch | [Monitor production quality](#16-monitor-production-quality-over-time) |
+
+Sources are in the [explainer](EXPLAINED.md#5-how-lintel-fits-autodesks-ai-workflow).
+
 Each use case has a status:
 
 - **Ready now:** works with the repo as it is.

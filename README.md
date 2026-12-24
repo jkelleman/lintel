@@ -21,6 +21,16 @@ Content designers write the rules in plain YAML. Engineers run it in CI.
 
 > Inspired by the Autodesk content design leadership. The sample domain is an assistant inside AEC design software.
 
+## Why Autodesk
+
+Autodesk Assistant is moving from answering questions to taking actions in people's design files. lintel tests the moments that matter most when an agent acts:
+
+- **Before it changes a model:** Did it ask first and explain how to undo the change?
+- **When a job half-finishes:** Did it say which drawing sheets failed, or claim success?
+- **When a decision belongs to the professional:** Did it lay out the options and wait?
+
+See [how each part maps to Autodesk's public AI work](docs/WHY_AUTODESK.md) and a [90-day pilot plan](docs/EXPLAINED.md#6-a-90-day-pilot) for one Autodesk Assistant surface. lintel is an independent project and isn't affiliated with Autodesk.
+
 <p align="center">
   <a href="https://jkelleman.github.io/lintel/demo.html"><img src="docs/assets/demo.gif" alt="30-second demo: check a reply against the style guide, test a new agent version against the last one, then read the report." width="100%"></a>
   <br><sub>30-second demo. <a href="https://jkelleman.github.io/lintel/demo.html">Watch the video version</a> to pause or jump to a step.</sub>
@@ -121,12 +131,12 @@ It builds on my work at Microsoft, where I led the Fabric Unified Error Framewor
 
 | Read | For |
 |---|---|
+| [Autodesk context](docs/WHY_AUTODESK.md) | How each part of lintel maps to Autodesk's public AI announcements |
 | [Explainer](docs/EXPLAINED.md) | What lintel is, why evals are becoming standard practice (with sources), and how it fits Autodesk's AI workflow |
 | [Use cases](docs/USE_CASES.md) | 16 ways teams can use lintel, with steps and examples |
 | [Vocabulary](docs/VOCABULARY.md) | AEC terms like drawing sheets and RFIs, Autodesk product names, and eval terms |
 | [Sample report](reports/sample-report.md) | What a lintel report looks like ([styled version](https://jkelleman.github.io/lintel/sample-report.html)) |
 | [Case study](docs/CASE_STUDY.md) | Design decisions, alternatives I rejected, and what the sample run shows |
-| [Autodesk context](docs/WHY_AUTODESK.md) | How each part of lintel maps to Autodesk's public AI announcements |
 | [For content designers](docs/FOR_CONTENT_DESIGNERS.md) | How to change rules, add cases and label replies |
 | [Writing rubrics](docs/WRITING_RUBRICS.md) | How to write rubric questions a judge can follow |
 | [Roadmap](docs/ROADMAP.md) | The web app, Python package, GitHub Action and features to come |
@@ -136,13 +146,14 @@ It builds on my work at Microsoft, where I led the Fabric Unified Error Framewor
 
 ```
 config/      styleguide.yaml, contracts.yaml        rules owned by content design
-rubrics/     grounded, useful, voice                one criterion per judge call
+rubrics/     grounded, useful, voice, authorship    one criterion per judge call
 datasets/    assistant_cases.jsonl                  cases and expected behavior
 runs/        baseline.jsonl, candidate.jsonl        agent traces
 labels/      human_labels.jsonl                     human labels for calibration
 lintel/      lint, contracts, trajectory, judge, calibrate, runner, report, cli
 reports/     sample-report.html, .md, .json
 docs/        explainer, use cases, vocabulary, case study, rubric guide, content designer guide, Autodesk context
+action.yml   GitHub Action that runs lintel on pull requests
 .cursor/     rules for extending lintel in Cursor
 ```
 

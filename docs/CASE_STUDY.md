@@ -50,6 +50,16 @@ Each check goes on the cheapest level that can catch it.
 4. **Add the gate to CI** for prompt, model and tool changes, with the HTML report attached for content review.
 5. **Hold a weekly disagreement review.** Compare judge and human verdicts, version each rubric edit, and track κ over time.
 
+## Why Autodesk is the right test
+
+Autodesk has said its next-generation Assistant will take action across workflows, with human oversight, and that customers and partners will be able to connect their own agents. That makes three of these decisions especially useful there:
+
+- **Checks on the full trace** test whether the agent asked before it changed a model.
+- **The per-case gate for high-risk cases** stops one serious failure, such as a false "Done!" on a drawing export, from hiding in a good average.
+- **Rules in YAML** let the content team that owns the voice apply one standard across many models and agents.
+
+[How lintel connects to Autodesk's AI work](WHY_AUTODESK.md) has the sources. lintel is an independent project and isn't affiliated with Autodesk.
+
 ## How this connects to my past work
 
 At Microsoft I led the Fabric Unified Error Framework, and lintel's recovery contract is adapted from its four-field error envelope. I've also trained human reviewers and LLM judges to grade AI output consistently, which is where the calibration step comes from. In my experience, the hardest part of evals is getting people to agree on what good looks like, and then showing that the grader agrees with them too.
