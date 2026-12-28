@@ -22,7 +22,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .calibrate import STRICTEST, calibrate, people_grades, rate_text
-from .judge import can_be_na, load_rubrics
 from .models import Finding
 
 if TYPE_CHECKING:
@@ -91,10 +90,10 @@ def who_decides(calib: list[dict[str, Any]] | None, severities: dict[str, str], 
     return out
 
 
-def load_grades(labels_path: str | Path | None) -> dict[tuple[str, str, str, str], dict[str, Any]]:
+def load_grades(labels_path: str | Path | None, always_apply: frozenset[str] = frozenset()) -> dict[tuple[str, str, str, str], dict[str, Any]]:
     """People's grades that name the exact reply they graded. When raters differ, the strictest grade counts."""
     return {(row["system"], row["case_id"], row["criterion"], row["reply_id"]): row
-            for row in (people_grades(labels_path) if labels_path else [])
+            for row in (people_grades(labels_path, always_apply) if labels_path else [])
             if row.get("reply_id") and row["label"] in STRICTEST}
 
 
@@ -141,13 +140,12 @@ def apply_trust(run: Run, base: Run | None, labels_path: str | Path | None,
     """Calibrate, then settle both runs by the same rule. Returns calibration, who decides, and the replies waiting on people."""
     keyed = {**(base.keyed_verdicts() if base else {}), **run.keyed_verdicts()}
     replies = {**(base.reply_ids() if base else {}), **run.reply_ids()}
-    calib = calibrate(keyed, str(labels_path), replies) if labels_path else None
+    calib = calibrate(keyed, str(labels_path), replies, run.always_apply) if labels_path else None
     s = trust_settings(cfg)
     if s is None or not run.verdicts:
         return calib, {}, []
     decides = who_decides(calib, run.severities, s)
-    always_apply = {f'{r["id"]}.{c["id"]}' for r in load_rubrics(cfg["paths"]["rubrics"]) for c in r["criteria"] if not can_be_na(c)}
-    grades = {k: row for k, row in load_grades(labels_path).items() if not (row["label"] == "na" and row["criterion"] in always_apply)}
+    grades = load_grades(labels_path, run.always_apply)
     if base:
         settle(base, decides, grades)
     return calib, decides, settle(run, decides, grades)

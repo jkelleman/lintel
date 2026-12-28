@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-99%20passing-2347e8" alt="99 tests passing">
+  <img src="https://img.shields.io/badge/tests-100%20passing-2347e8" alt="100 tests passing">
   <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>

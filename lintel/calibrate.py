@@ -32,14 +32,15 @@ TRUSTED, USABLE = 0.80, 0.60
 STRICTEST = {"fail": 3, "partial": 2, "pass": 1, "na": 0}
 
 
-def people_grades(labels_path: str | Path) -> list[dict[str, Any]]:
+def people_grades(labels_path: str | Path, always_apply: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """One grade per reply and criterion. When people disagree, the strictest grade counts, whatever the order of the rows.
 
-    Rows with no label are skipped, because nobody has filled them in yet.
+    Rows with no label are skipped, because nobody has filled them in yet. So is "na" on a criterion the
+    rubric says always applies, because it answers a question nobody asked.
     """
     grades: dict[tuple[str, ...], dict[str, Any]] = {}
     for row in read_jsonl(labels_path):
-        if not row.get("label"):
+        if not row.get("label") or (row["label"] == "na" and row["criterion"] in always_apply):
             continue
         key = (row["system"], row["case_id"], row["criterion"], row.get("reply_id") or "")
         if key not in grades or STRICTEST.get(row["label"], -1) > STRICTEST.get(grades[key]["label"], -1):
@@ -75,7 +76,7 @@ def rate_text(count: int, total: int) -> str:
 
 
 def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str,
-              reply_ids: dict[str, str] | None = None) -> list[dict[str, Any]]:
+              reply_ids: dict[str, str] | None = None, always_apply: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """Compare judge verdicts to human labels.
 
     verdicts: {"<system>/<case_id>": {criterion: verdict}}
@@ -85,7 +86,7 @@ def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str,
     """
     human = defaultdict(dict)
     notes = {}
-    for row in people_grades(labels_path):
+    for row in people_grades(labels_path, always_apply):
         key = f'{row["system"]}/{row["case_id"]}'
         if row.get("reply_id") and reply_ids and reply_ids.get(key, row["reply_id"]) != row["reply_id"]:
             continue

@@ -610,6 +610,16 @@ def test_does_not_apply_cannot_clear_a_question_that_always_applies():
     assert {w["criterion"] for w in left} == {"grounded.claims_supported"} and len(left) == len(rows)
 
 
+def test_an_na_the_rubric_forbids_cannot_lower_trust_in_the_judge(tmp_path):
+    from lintel.calibrate import calibrate
+    crit = "useful.actionable_next_step"
+    f = _labels(tmp_path, {"case_id": "1", "criterion": crit, "label": "fail"}, {"case_id": "2", "criterion": crit, "label": "na"})
+    cand = _fresh()[1]
+    assert crit in cand.always_apply and "grounded.uncertainty_signaled" not in cand.always_apply
+    report = calibrate({"s/1": {crit: "fail"}, "s/2": {crit: "fail"}}, f, None, cand.always_apply)
+    assert report[0]["n"] == 1 and report[0]["kappa"] == 1.0
+
+
 def test_the_web_app_page_offers_grading():
     page = (ROOT / "docs/app.html").read_text(encoding="utf-8")
     assert 'id="f-labels"' in page and "Check again with my grades" in page

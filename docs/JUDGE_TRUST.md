@@ -75,7 +75,7 @@ In the [web app](https://jkelleman.github.io/lintel/app.html), you can grade the
 
 Projects that don't have `judge_trust` in their `lintel.yaml` keep the gate they have. Removing the block turns it off.
 
-A grade of `na` counts only where the rubric allows it. `claims_supported` says "Never," so a reply marked `na` there still waits for a grade.
+A grade of `na` counts only where the rubric allows it. `claims_supported` says "Never," so a reply marked `na` there still waits for a grade, and the mark is left out when lintel measures the judge.
 
 ## Options I rejected
 
