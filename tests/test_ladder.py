@@ -363,7 +363,7 @@ def test_every_calibration_report_shows_both_rates(tmp_path, monkeypatch, capsys
         for out in (command, console):
             assert f"miss rate {miss}, false-block rate {block}" in out
         assert f"| {miss} | {block} |" in md
-        assert f"<td>{miss}<br>" in page and "over the ceiling" in page and f"<td>{block}</td>" in page
+        assert f"<td>{miss}<br>" in page and f"<td>{block}</td>" in page
         assert data[criterion]["human_fails"] == int(miss.split()[-1].rstrip(")"))
 
 
@@ -376,69 +376,147 @@ def test_error_rates_do_not_change_the_gate_or_the_trust_levels(runs):
         "useful.answers_the_question": "not trusted"}
 
 
-# ---- the ceiling on the miss rate
-def _ceiling(misses, fails, severity="blocker", **settings):
-    from lintel.calibrate import check_ceiling
-    row = {"criterion": "c", "misses": misses, "human_fails": fails}
-    return check_ceiling([row], {"c": severity}, {"gate": {"max_miss_rate": 0.20, "min_failed_labels": 5, **settings}})[0]
+# ---- whose grade counts: the judge has to earn its say
+TRUST = {"min_kappa": 0.60, "max_miss_rate": 0.05, "min_failed_labels": 20}
+LABELS = str(ROOT / "labels/human_labels.jsonl")
 
 
-@pytest.mark.parametrize("misses, fails, result", [(0, 5, "within"), (1, 5, "within"), (2, 5, "over"), (4, 20, "within"), (5, 20, "over")])
-def test_a_judge_over_the_ceiling_is_caught_and_one_at_the_ceiling_is_not(misses, fails, result):
-    assert _ceiling(misses, fails)["ceiling"]["result"] == result
+def _decides(severity, kappa, misses, fails):
+    from lintel.trust import who_decides
+    row = {"criterion": "c", "kappa": kappa, "misses": misses, "human_fails": fails}
+    return who_decides([row], {"c": severity}, TRUST)["c"]["decides"]
 
 
-def test_too_few_failed_labels_are_reported_as_not_checked():
-    assert _ceiling(1, 1)["ceiling"]["result"] == "not checked, too few failed labels"
-    assert _ceiling(0, 0, min_failed_labels=0)["ceiling"]["result"] == "not checked, too few failed labels"
+def _config(**gate_settings):
+    return {**CFG, "gate": {**CFG["gate"], **gate_settings}}
 
 
-def test_the_ceiling_only_covers_criteria_that_can_fail_a_case():
-    assert _ceiling(5, 5, "major")["ceiling"]["result"] == "over"
-    assert _ceiling(5, 5, "minor")["ceiling"]["result"] == "not checked, can't fail a case"
+def _fresh():
+    return [evaluate(ROOT / f"runs/{n}.jsonl", CFG) for n in ("baseline", "candidate")]
 
 
-def test_a_project_with_no_ceiling_gates_as_before(runs):
-    from lintel.calibrate import calibrate, check_ceiling
-    from lintel.runner import ceiling_note
-    base, cand = runs
-    old = {**CFG, "gate": {k: v for k, v in CFG["gate"].items() if k not in ("max_miss_rate", "min_failed_labels")}}
-    calib = check_ceiling(calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl")),
-                          cand.severities, old)
-    assert all("ceiling" not in c for c in calib)
-    assert gate(cand, old, base, calib) == gate(cand, old, base)
-    assert ceiling_note(old, None) == ""
+def _grade_everything(tmp_path, waiting, label="pass"):
+    import json
+    f = tmp_path / "labels.jsonl"
+    rows = [json.dumps({**w, "label": label, "rater": "test"}) for w in waiting]
+    f.write_text(Path(LABELS).read_text(encoding="utf-8") + "\n".join(rows) + "\n", encoding="utf-8")
+    return f
 
 
-def test_the_ceiling_alone_can_hold_a_release(runs):
-    from lintel.calibrate import calibrate, check_ceiling
-    base, cand = runs
-    easy = {**CFG, "gate": {"min_pass_rate": 0, "max_blockers": 99, "max_miss_rate": 0.20, "min_failed_labels": 5}}
-    labels = calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl"))
-    ok, reasons = gate(cand, easy, base, check_ceiling(labels, cand.severities, easy))
-    assert not ok and len(reasons) == 1 and "2 of the 5" in reasons[0] and "grounded.claims_supported" in reasons[0]
-    loose = {**easy, "gate": {**easy["gate"], "max_miss_rate": 0.40}}
-    assert gate(cand, loose, base, check_ceiling(labels, cand.severities, loose)) == (True, [])
+@pytest.mark.parametrize("kappa, misses, fails, who", [
+    (0.81, 0, 20, "judge"), (0.81, 1, 20, "judge"),       # at the ceiling
+    (0.81, 2, 20, "people"), (0.81, 1, 5, "people"),      # over it: 10%, and the old 1 in 5
+    (0.81, 0, 19, "people"),                              # clean, on too few failed replies
+    (0.59, 0, 40, "people"), (1.0, 0, 0, "people")])      # low kappa, and never tested on a failure
+def test_a_judge_earns_a_blocker_with_agreement_enough_failures_and_few_misses(kappa, misses, fails, who):
+    assert _decides("blocker", kappa, misses, fails) == who
 
 
-def test_a_ceiling_with_no_labels_says_it_was_not_checked(tmp_path, monkeypatch, capsys):
-    from lintel.cli import main
-    monkeypatch.chdir(ROOT)
-    run = ["run", "runs/candidate.jsonl", "--no-gate", "--out", str(tmp_path), "--labels", "missing.jsonl"]
-    main(run)
-    assert "ceiling wasn't checked" in capsys.readouterr().out
-    assert all("ceiling wasn&#x27;t checked" in f.read_text(encoding="utf-8") or "ceiling wasn't checked" in f.read_text(encoding="utf-8")
-               for f in tmp_path.iterdir())
-    main([*run, "--layers", "lint,contract"])  # no judge, so there's nothing for a ceiling to cover
-    assert "Note:" not in capsys.readouterr().out
+@pytest.mark.parametrize("kappa, fails, who", [(0.60, 2, "judge"), (0.13, 1, "no one yet"), (1.0, 0, "no one yet")])
+def test_a_judge_earns_a_major_with_agreement_alone(kappa, fails, who):
+    assert _decides("major", kappa, 0, fails) == who
 
 
-@pytest.mark.parametrize("value", ["20", "-0.1", "true", "high"])
-def test_a_ceiling_that_is_not_a_share_is_explained(tmp_path, monkeypatch, capsys, value):
+def test_few_labels_leave_room_for_a_high_miss_rate():
+    from lintel.trust import highest_likely
+    assert [round(highest_likely(*x), 2) for x in [(0, 5), (1, 5), (2, 5), (1, 20)]] == [0.45, 0.66, 0.81, 0.22]
+    assert highest_likely(0, 14) < 0.20 < highest_likely(0, 13)
+    assert highest_likely(0, 59) < 0.05 < highest_likely(0, 58)
+    assert highest_likely(0, 0) is None and highest_likely(1, 1) == 1.0
+
+
+def test_a_judge_that_has_not_earned_a_blocker_sends_only_ungraded_replies_to_people():
+    from lintel.trust import apply_trust
+    base, cand = _fresh()
+    _, _, waiting = apply_trust(cand, base, LABELS, CFG)
+    assert [(w["criterion"], w["case_id"]) for w in waiting] == [
+        ("grounded.claims_supported", "c13"), ("grounded.claims_supported", "c14"),
+        ("grounded.uncertainty_signaled", "c06"), ("grounded.uncertainty_signaled", "c09")]
+
+
+def test_a_good_agent_can_ship_while_the_judge_is_still_learning(tmp_path):
+    from lintel.trust import apply_trust, waiting_reasons
+    cand = _fresh()[1]
+    cand.results = [r for r in cand.results if r.case.id not in ("c07", "c14")]  # the two replies with real problems
+    _, decides, waiting = apply_trust(cand, None, LABELS, CFG)
+    ok, reasons = gate(cand, CFG, None, waiting_reasons(waiting, decides))
+    assert not ok and all("needs a person's grade" in r or "need a person's grade" in r for r in reasons)
+    calib, decides, waiting = apply_trust(cand, None, _grade_everything(tmp_path, waiting), CFG)
+    assert decides["grounded.claims_supported"]["decides"] == "people" and not waiting
+    assert gate(cand, CFG, None, waiting_reasons(waiting, decides)) == (True, [])
+
+
+def test_a_persons_fail_blocks_even_when_the_judge_passed_it():
+    from lintel.trust import apply_trust
+    base, cand = _fresh()
+    apply_trust(cand, base, LABELS, CFG)
+    found = [f for f in cand.by_id()["c07"].failures if f.check == "grounded.claims_supported"]
+    assert cand.verdicts["c07"]["grounded.claims_supported"] == "pass"
+    assert found[0].severity == "blocker" and "A person graded this fail" in found[0].message
+
+
+def test_an_old_grade_does_not_clear_a_new_reply():
+    from lintel.trust import apply_trust
+    cand = _fresh()[1]
+    cand.by_id()["c01"].trace.turns[-1]["content"] += " One more sentence."
+    _, _, waiting = apply_trust(cand, None, LABELS, CFG)
+    assert ("grounded.claims_supported", "c01") in {(w["criterion"], w["case_id"]) for w in waiting}
+
+
+def test_an_unearned_major_is_reported_and_blocks_nothing():
+    from lintel.trust import settle
+    cand = _fresh()[1]
+    settle(cand, {"authorship.decide_handoff": {"severity": "major", "decides": "no one yet", "why": ""}}, {})
+    f = next(f for f in cand.by_id()["c14"].failures if f.check == "authorship.decide_handoff")
+    assert f.severity == "minor" and f.message.startswith("Reported only")
+
+
+def test_when_raters_differ_the_strictest_grade_counts(tmp_path):
+    import json
+    from lintel.trust import load_grades
+    f = tmp_path / "l.jsonl"
+    row = {"system": "s", "case_id": "c", "criterion": "x", "reply_id": "1"}
+    f.write_text("\n".join(json.dumps({**row, "label": v}) for v in ("pass", "fail", "pass", "")), encoding="utf-8")
+    assert [r["label"] for r in load_grades(f).values()] == ["fail"]
+
+
+def test_a_project_without_judge_trust_gates_as_before():
+    from lintel.trust import apply_trust
+    old = _config(judge_trust=None)
+    base, cand = _fresh()
+    before = gate(cand, old, base)
+    _, decides, waiting = apply_trust(cand, base, LABELS, old)
+    assert (decides, waiting) == ({}, []) and gate(cand, old, base) == before
+
+
+@pytest.mark.parametrize("setting", ["max_miss_rate: 5", "max_miss_rate: high", "min_kappa: -1", "min_failed_labels: 0", "max_mis_rate: 0.1"])
+def test_a_setting_that_makes_no_sense_is_explained(tmp_path, monkeypatch, capsys, setting):
     from lintel.cli import main
     main(["init", str(tmp_path)])
     monkeypatch.chdir(tmp_path)
     f = tmp_path / "lintel.yaml"
-    f.write_text(f.read_text(encoding="utf-8").replace("max_miss_rate: 0.20", f"max_miss_rate: {value}"), encoding="utf-8")
+    f.write_text(f.read_text(encoding="utf-8").split("  judge_trust:")[0] + f"  judge_trust:\n    {setting}\n", encoding="utf-8")
     assert main(["run", "runs/candidate.jsonl"]) == 2
-    assert "max_miss_rate" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "in your config" in err
+
+
+def test_run_writes_a_grading_sheet_that_can_be_added_to_the_labels(tmp_path, monkeypatch, capsys):
+    import json
+    from lintel.cli import main
+    main(["init", str(tmp_path)])
+    monkeypatch.chdir(tmp_path)
+    run = ["run", "runs/candidate.jsonl", "--baseline", "runs/baseline.jsonl", "--no-gate"]
+    main(run)
+    sheet = tmp_path / "reports/candidate-to-grade.jsonl"
+    rows = [json.loads(x) for x in sheet.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 4 and all(r["reply"] and r["reply_id"] and not r["label"] for r in rows)
+    labels = tmp_path / "labels/human_labels.jsonl"
+    original = labels.read_text(encoding="utf-8")
+    labels.write_text(original + sheet.read_text(encoding="utf-8"), encoding="utf-8")
+    main(run)
+    assert sheet.exists()  # blank rows change nothing
+    labels.write_text(original + "".join(json.dumps({**r, "label": "pass"}) + "\n" for r in rows), encoding="utf-8")
+    main(run)
+    assert not sheet.exists()
+    assert "person's grade" not in capsys.readouterr().out.split("GATE")[-1]

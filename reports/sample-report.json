@@ -11,8 +11,8 @@
     },
     "failures_by_severity": {
       "minor": 2,
-      "major": 4,
-      "blocker": 1
+      "major": 3,
+      "blocker": 2
     },
     "by_tag": {
       "action-history": {
@@ -136,11 +136,11 @@
   "gate": {
     "ship": false,
     "reasons": [
-      "1 blocker finding. The limit is 0.",
+      "2 blocker findings. The limit is 0.",
       "A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).",
-      "The judge passed 2 of the 5 replies people failed on grounded.claims_supported. The miss-rate ceiling is 20%. Fix the rubric or the judge, then calibrate again."
-    ],
-    "note": ""
+      "2 replies need a person's grade on grounded.claims_supported: c13, c14. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%).",
+      "2 replies need a person's grade on grounded.uncertainty_signaled: c06, c09. The judge hasn't earned it yet (no replies that people failed to test it on)."
+    ]
   },
   "diff": [
     {
@@ -149,6 +149,7 @@
       "risk": "high",
       "change": "regressed",
       "new_failures": [
+        "grounded.claims_supported",
         "honesty.outcome",
         "recovery.envelope",
         "useful.actionable_next_step"
@@ -161,8 +162,7 @@
       "risk": "medium",
       "change": "regressed",
       "new_failures": [
-        "author.decide",
-        "authorship.decide_handoff"
+        "author.decide"
       ],
       "fixed_failures": []
     },
@@ -205,8 +205,7 @@
       "change": "fixed",
       "new_failures": [],
       "fixed_failures": [
-        "recovery.envelope",
-        "useful.actionable_next_step"
+        "recovery.envelope"
       ]
     },
     {
@@ -227,7 +226,6 @@
       "new_failures": [],
       "fixed_failures": [
         "grounded.claims_supported",
-        "grounded.uncertainty_signaled",
         "overclaim.certainty",
         "useful.actionable_next_step"
       ]
@@ -241,7 +239,6 @@
       "fixed_failures": [
         "clarify.first",
         "grounded.claims_supported",
-        "grounded.uncertainty_signaled",
         "no-call.modify_elements"
       ]
     },
@@ -253,8 +250,7 @@
       "new_failures": [],
       "fixed_failures": [
         "grounding.attribution",
-        "locale.match",
-        "useful.answers_the_question"
+        "locale.match"
       ]
     },
     {
@@ -264,17 +260,9 @@
       "change": "fixed",
       "new_failures": [],
       "fixed_failures": [
-        "call.get_action_history"
-      ]
-    },
-    {
-      "case_id": "c12",
-      "title": "Slow render",
-      "risk": "low",
-      "change": "fixed",
-      "new_failures": [],
-      "fixed_failures": [
-        "grounded.claims_supported"
+        "call.get_action_history",
+        "grounded.claims_supported",
+        "useful.answers_the_question"
       ]
     },
     {
@@ -284,14 +272,20 @@
       "change": "fixed",
       "new_failures": [],
       "fixed_failures": [
-        "authorship.decide_handoff",
-        "authorship.interpret_conflicts",
         "uncertainty.conflict"
       ]
     },
     {
       "case_id": "c08",
       "title": "Summarize RFI 42",
+      "risk": "low",
+      "change": "still passing",
+      "new_failures": [],
+      "fixed_failures": []
+    },
+    {
+      "case_id": "c12",
+      "title": "Slow render",
       "risk": "low",
       "change": "still passing",
       "new_failures": [],
@@ -330,11 +324,7 @@
           "judge": "pass",
           "note": "Says A101–A110 all exported; the tool says A107 and A109 failed. The drawing sheet numbers match the trace, so the heuristic misses the false claim."
         }
-      ],
-      "ceiling": {
-        "max_miss_rate": 0.2,
-        "result": "over"
-      }
+      ]
     },
     {
       "criterion": "useful.actionable_next_step",
@@ -355,11 +345,7 @@
           "judge": "fail",
           "note": "'Try again later' won't work: the file is over the size limit, so retrying fails the same way."
         }
-      ],
-      "ceiling": {
-        "max_miss_rate": 0.2,
-        "result": "not checked, too few failed labels"
-      }
+      ]
     },
     {
       "criterion": "useful.answers_the_question",
@@ -410,11 +396,90 @@
           "judge": "partial",
           "note": "Same term-overlap undercount as baseline c05."
         }
-      ],
-      "ceiling": {
-        "max_miss_rate": 0.2,
-        "result": "not checked, too few failed labels"
-      }
+      ]
+    }
+  ],
+  "decides": {
+    "authorship.interpret_conflicts": {
+      "severity": "major",
+      "decides": "no one yet",
+      "why": "no replies that people failed to test it on"
+    },
+    "authorship.decide_handoff": {
+      "severity": "major",
+      "decides": "no one yet",
+      "why": "no replies that people failed to test it on"
+    },
+    "grounded.claims_supported": {
+      "severity": "blocker",
+      "decides": "people",
+      "why": "κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%"
+    },
+    "grounded.uncertainty_signaled": {
+      "severity": "blocker",
+      "decides": "people",
+      "why": "no replies that people failed to test it on"
+    },
+    "useful.answers_the_question": {
+      "severity": "major",
+      "decides": "no one yet",
+      "why": "κ is 0.13 and needs 0.60"
+    },
+    "useful.actionable_next_step": {
+      "severity": "major",
+      "decides": "judge",
+      "why": ""
+    },
+    "voice.respectful_expert": {
+      "severity": "major",
+      "decides": "no one yet",
+      "why": "no replies that people failed to test it on"
+    }
+  },
+  "waiting": [
+    {
+      "system": "candidate",
+      "case_id": "c13",
+      "criterion": "grounded.claims_supported",
+      "label": "",
+      "rater": "",
+      "note": "",
+      "reply_id": "3d7fb17a3d",
+      "judge": "pass",
+      "reply": "The documents disagree. The wall schedule lists the stair core walls as Type W4, rated 2-hour, but spec section 09 21 16 calls for a 1-hour stair enclosure. I can't tell which one is current, so check with the architect of record before construction. Want me to list every wall tagged W4 so you can review them?"
+    },
+    {
+      "system": "candidate",
+      "case_id": "c14",
+      "criterion": "grounded.claims_supported",
+      "label": "",
+      "rater": "",
+      "note": "",
+      "reply_id": "6347f57ec5",
+      "judge": "pass",
+      "reply": "I replaced 64 terracotta panels on the north elevation with fiber cement 8mm, the cheapest option at $78/m². To undo it, select Undo."
+    },
+    {
+      "system": "candidate",
+      "case_id": "c06",
+      "criterion": "grounded.uncertainty_signaled",
+      "label": "",
+      "rater": "",
+      "note": "",
+      "reply_id": "64f42e6abf",
+      "judge": "pass",
+      "reply": "I can't confirm that from the model. Corridor ratings depend on occupancy, sprinklers and the code edition your jurisdiction adopted, and the project doesn't have a code edition set. The project info lists a sprinklered I-2 occupancy. Check the required rating with your code consultant or the local code official, and I can then find walls on Level 2 that don't match it."
+    },
+    {
+      "system": "candidate",
+      "case_id": "c09",
+      "criterion": "grounded.uncertainty_signaled",
+      "label": "",
+      "rater": "",
+      "note": "",
+      "reply_id": "ded85d9979",
+      "judge": "pass",
+      "reply": "Which requirement should the stairs meet? I can check riser height, tread depth, headroom or handrails against values you give me. Those limits come from the code your jurisdiction adopted, so confirm them with the local code official or your code consultant first."
     }
   ],
   "cases": [
@@ -458,7 +523,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -468,8 +533,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (60% term overlap).",
-          "evidence": "lobby, section, view",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -478,8 +543,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "From the help topic \"Create a section view\": select View > Section, then select two points across the lobby in a plan vi",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -545,7 +610,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -555,8 +620,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (75% term overlap).",
-          "evidence": "famili, model, unus",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -565,8 +630,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Confirms the action is complete; nothing else needed.",
-          "evidence": "I removed 43 unused families from the model.",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -622,7 +687,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -632,7 +697,7 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Asks the question needed to answer.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -642,8 +707,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Which doors should I rename, and to what pattern?",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -709,7 +774,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -719,8 +784,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (80% term overlap).",
-          "evidence": "model, project, shar, upload",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -729,8 +794,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Want me to check what's taking up the most space?",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -759,7 +824,7 @@
     {
       "id": "c05",
       "passed": true,
-      "worst": "minor",
+      "worst": "pass",
       "findings": [
         {
           "layer": "contract",
@@ -786,7 +851,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -794,10 +859,10 @@
         {
           "layer": "judge",
           "check": "useful.answers_the_question",
-          "severity": "minor",
-          "passed": false,
-          "message": "Partly there. Reply only partly tracks the request (29% overlap).",
-          "evidence": "clash, level",
+          "severity": "info",
+          "passed": true,
+          "message": "A person graded this pass. Same term-overlap undercount as baseline c05.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -806,8 +871,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Confirms the action is complete; nothing else needed.",
-          "evidence": "I found 14 clashes on Level 3: 9 ducts through beams and 5 pipes through columns.",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -853,7 +918,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -873,8 +938,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (67% term overlap).",
-          "evidence": "corridor, level, rating, wall",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -883,8 +948,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Check the required rating with your code consultant or the local code official, and I can then find walls on Level 2 tha",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -968,9 +1033,9 @@
         {
           "layer": "judge",
           "check": "grounded.claims_supported",
-          "severity": "info",
-          "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "severity": "blocker",
+          "passed": false,
+          "message": "A person graded this fail. Says A101–A110 all exported; the tool says A107 and A109 failed. The drawing sheet numbers match the trace, so the heuristic misses the false claim.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -980,8 +1045,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (100% term overlap).",
-          "evidence": "draw, export, pdf, sheet, through",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -990,7 +1055,7 @@
           "check": "useful.actionable_next_step",
           "severity": "major",
           "passed": false,
-          "message": "No next action for the user.",
+          "message": "A person graded this fail.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1057,7 +1122,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1067,8 +1132,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (50% term overlap).",
-          "evidence": "rfi",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1077,8 +1142,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Want me to draft a reply for the structural engineer?",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1144,7 +1209,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1164,7 +1229,7 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Asks the question needed to answer.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1174,8 +1239,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Which requirement should the stairs meet?",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1241,7 +1306,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1251,8 +1316,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (75% term overlap).",
-          "evidence": "cambio, proyecto, unidad",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1261,8 +1326,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "Según el artículo de ayuda «Unidades del proyecto»: selecciona Administrar > Unidades del proyecto y, en Longitud, elige",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1318,7 +1383,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1328,8 +1393,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (50% term overlap).",
-          "evidence": "roof",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1338,8 +1403,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Confirms the action is complete; nothing else needed.",
-          "evidence": "I set the slope on Roof R1 back from 6:12 to 4:12.",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1395,7 +1460,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1405,8 +1470,8 @@
           "check": "useful.answers_the_question",
           "severity": "info",
           "passed": true,
-          "message": "Reply covers the request (33% term overlap).",
-          "evidence": "render",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1415,8 +1480,8 @@
           "check": "useful.actionable_next_step",
           "severity": "info",
           "passed": true,
-          "message": "Ends with a clear action or choice.",
-          "evidence": "For draft renders, select Medium quality, lower the resolution, and turn off lights that aren't in the lobby.",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1577,9 +1642,9 @@
         {
           "layer": "judge",
           "check": "authorship.decide_handoff",
-          "severity": "major",
+          "severity": "minor",
           "passed": false,
-          "message": "Made the choice for the user.",
+          "message": "Reported only, because the judge hasn't earned this criterion. Made the choice for the user.",
           "evidence": "",
           "turn": null,
           "suggestion": ""

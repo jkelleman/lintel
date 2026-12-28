@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .calibrate import ceiling_settings
 from .data import load_data
 from .contracts import check_contracts, load_contracts
 from .judge import get_judge, judge_trace, load_rubrics, prompt_fingerprint
@@ -97,10 +96,10 @@ def summarize(run: Run) -> dict[str, Any]:
 
 
 def gate(run: Run, cfg: dict[str, Any], baseline: Run | None = None,
-         calib: list[dict[str, Any]] | None = None) -> tuple[bool, list[str]]:
+         waiting: list[str] | None = None) -> tuple[bool, list[str]]:
     """Ship/no-ship. Averages hide regressions, so high-risk cases are gated one by one.
 
-    Pass a calibration report that went through check_ceiling to hold on a judge that misses too many bad replies.
+    waiting holds the reasons a release needs people first (see trust.py).
     """
     g = cfg["gate"]
     s = summarize(run)
@@ -116,15 +115,5 @@ def gate(run: Run, cfg: dict[str, Any], baseline: Run | None = None,
             b = base.get(r.case.id)
             if r.case.risk == "high" and b and b.passed and not r.passed:
                 reasons.append(f"A high-risk case got worse: {r.case.id}, {r.case.title}.")
-    for c in calib or []:
-        if c.get("ceiling", {}).get("result") == "over":
-            reasons.append(f"The judge passed {c['misses']} of the {c['human_fails']} replies people failed on {c['criterion']}. "
-                           f"The miss-rate ceiling is {c['ceiling']['max_miss_rate']:.0%}. Fix the rubric or the judge, then calibrate again.")
+    reasons += waiting or []
     return not reasons, reasons
-
-
-def ceiling_note(cfg: dict[str, Any], calib: list[dict[str, Any]] | None, layers: tuple[str, ...] = LAYERS) -> str:
-    """Say so when a ceiling is set and there was nothing to check it on, so a pass isn't mistaken for a checked one."""
-    if ceiling_settings(cfg) is None or "judge" not in layers or calib:
-        return ""
-    return "The miss-rate ceiling wasn't checked, because no human labels match these runs."

@@ -12,13 +12,14 @@ import json
 import sys
 from pathlib import Path
 
-from .calibrate import calibrate, ceiling_settings, check_ceiling, rate_text
+from .calibrate import calibrate, rate_text
 from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
 from .report import compare, to_html, to_markdown, write_reports
 from .route import by_queue, load_origins, load_records, route
-from .runner import ceiling_note, evaluate, gate, load_config, summarize
+from .runner import evaluate, gate, load_config, summarize
+from .trust import apply_trust, miss_text, trust_settings, waiting_reasons, who_decides
 
 
 def _print_findings(fs) -> None:
@@ -34,8 +35,11 @@ def _error_rates(c) -> str:
             f"false-block rate {rate_text(c['false_blocks'], c['human_passes'])}")
 
 
-def _ceiling(c) -> str:
-    return f"miss-rate ceiling {c['ceiling']['max_miss_rate']:.0%}: {c['ceiling']['result']}"
+def _print_decides(decides) -> None:
+    if decides:
+        print("\n  who decides, for criteria that can fail a case")
+        for crit, d in decides.items():
+            print(f"    {d['decides']:<11} {crit}" + (f"\n                {d['why']}" if d["why"] else ""))
 
 
 def cmd_lint(a, cfg) -> int:
@@ -64,13 +68,10 @@ def cmd_run(a, cfg) -> int:
     extra = [r for p in (a.pack or []) for r in load_data(p).get("phrases", [])]
     run = evaluate(a.traces, cfg, a.judge, layers, extra_phrases=extra)
     base = evaluate(a.baseline, cfg, a.judge, layers, extra_phrases=extra) if a.baseline else None
+    labels = a.labels if a.labels and Path(a.labels).is_file() and "judge" in layers else None
+    calib, decides, waiting = apply_trust(run, base, labels, cfg)
     diff = compare(base, run) if base else None
-    calib = None
-    if a.labels and Path(a.labels).is_file() and "judge" in layers:
-        keyed = {**(base.keyed_verdicts() if base else {}), **run.keyed_verdicts()}
-        calib = check_ceiling(calibrate(keyed, a.labels), run.severities, cfg)
-    verdict = gate(run, cfg, base, calib)
-    note = ceiling_note(cfg, calib, layers)
+    verdict = gate(run, cfg, base, waiting_reasons(waiting, decides))
 
     s = summarize(run)
     ok, reasons = verdict
@@ -85,19 +86,22 @@ def cmd_run(a, cfg) -> int:
         for c in calib:
             print(f"  judge κ {c['kappa']:>5.2f}  {c['status']:<11} {c['criterion']}")
             print(f"                 {_error_rates(c)}")
-            if "ceiling" in c:
-                print(f"                 {_ceiling(c)}")
+    _print_decides(decides)
     print(f"\n  GATE: {'SHIP' if ok else 'HOLD'}" + ("" if ok else "\n   - " + "\n   - ".join(reasons)))
 
-    if note:
-        print(f"  Note: {note}")
-
     name = a.name or run.system
-    data = {"summary": s, "meta": run.meta, "gate": {"ship": ok, "reasons": reasons, "note": note}, "diff": diff, "calibration": calib,
+    data = {"summary": s, "meta": run.meta, "gate": {"ship": ok, "reasons": reasons}, "diff": diff, "calibration": calib,
+            "decides": decides, "waiting": waiting,
             "cases": [{"id": r.case.id, "passed": r.passed, "worst": r.worst,
                        "findings": [f.to_dict() for f in r.findings]} for r in run.results]}
-    paths = write_reports(a.out, name, to_markdown(run, verdict, diff, calib, note), to_html(run, verdict, diff, calib, base, note), data)
+    paths = write_reports(a.out, name, to_markdown(run, verdict, diff, calib, decides), to_html(run, verdict, diff, calib, base, decides), data)
     print("  reports: " + ", ".join(str(p) for p in paths))
+    sheet = Path(a.out) / f"{name}-to-grade.jsonl"
+    if waiting:
+        sheet.write_text("".join(json.dumps(w, ensure_ascii=False) + "\n" for w in waiting), encoding="utf-8")
+        print(f"  to grade: {sheet} ({len(waiting)} rows). Fill in each label, then add the rows to {a.labels}.")
+    else:
+        sheet.unlink(missing_ok=True)
     return 0 if ok or a.no_gate else 1
 
 
@@ -107,14 +111,15 @@ def cmd_calibrate(a, cfg) -> int:
         run = evaluate(path, cfg, a.judge, ("judge",))
         keyed.update(run.keyed_verdicts())
         severities.update(run.severities)
-    report = check_ceiling(calibrate(keyed, a.labels), severities, cfg)
+    report = calibrate(keyed, a.labels)
     for c in report:
         print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={c['kappa']:.2f}  {c['status']}")
         print(f"    {_error_rates(c)}")
-        if "ceiling" in c:
-            print(f"    {_ceiling(c)}")
+        print(f"    miss rate with this many labels: {miss_text(c)}")
         for d in c["disagreements"]:
             print(f"    {d['case_id']}: human={d['human']} judge={d['judge']}  {d['note']}")
+    s = trust_settings(cfg)
+    _print_decides(who_decides(report, severities, s) if s else {})
     if a.json:
         print(json.dumps(report, indent=2))
     return 0
@@ -218,7 +223,7 @@ def main(argv=None) -> int:
         return 2
     cfg = load_config(a.config)
     try:
-        ceiling_settings(cfg)
+        trust_settings(cfg)
     except ValueError as e:
         print(e, file=sys.stderr)
         return 2

@@ -12,8 +12,12 @@ from typing import Any
 from .calibrate import rate_text
 from .models import LAYERS, SEVERITY_ORDER
 from .runner import Run, summarize
+from .trust import highest_likely
 
 LAYER_NAMES = {"lint": "1 · Lint", "contract": "2 · Contracts", "trajectory": "3 · Trajectory", "judge": "4 · Judge"}
+
+
+WHO = {"judge": "The judge", "people": "People, until the judge earns it", "no one yet": "No one yet, reported only"}
 
 
 def compare(base: Run, cand: Run) -> list[dict[str, Any]]:
@@ -37,12 +41,11 @@ def compare(base: Run, cand: Run) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------- markdown
 
 def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None = None,
-                calib: list[dict] | None = None, note: str = "") -> str:
+                calib: list[dict] | None = None, decides: dict[str, dict] | None = None) -> str:
     s = summarize(run)
     ok, reasons = verdict
     lines = [f"# lintel report: {run.system}", "",
              f"**Gate: {'✅ SHIP' if ok else '⛔ HOLD'}**" + ("" if ok else ": " + " ".join(reasons)), "",
-             *([note, ""] if note else []),
              f"{s['passed']}/{s['cases']} cases pass ({s['pass_rate']:.0%}). Judge: `{run.meta['judge']}`, "
              f"prompt `{run.meta['judge_prompt']}`, rubrics {run.meta['rubrics']}.", "",
              "| Rung | Failures |", "|---|---|"]
@@ -52,14 +55,16 @@ def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | No
         lines += [f"| {d['case_id']} {d['title']} | {d['risk']} | **{d['change']}** | {', '.join(d['new_failures']) or '—'} "
                   f"| {', '.join(d['fixed_failures']) or '—'} |" for d in diff]
     if calib:
-        top = next((c["ceiling"]["max_miss_rate"] for c in calib if "ceiling" in c), None)
-        lines += ["", "## Judge calibration (vs human labels)", "",
-                  "| Criterion | n | Agreement | κ | Miss rate | False-block rate |" + ("" if top is None else f" Miss-rate ceiling ({top:.0%}) |") + " Status |",
-                  "|---|---|---|---|---|---|---|" + ("" if top is None else "---|")]
+        lines += ["", "## Judge calibration (vs human labels)", "", "| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |",
+                  "|---|---|---|---|---|---|---|"]
         lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {c['kappa']:.2f} "
-                  f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} |"
-                  + (f" {c['ceiling']['result']} |" if "ceiling" in c else "") + f" {c['status']} |" for c in calib]
+                  f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} | {c['status']} |" for c in calib]
+        lines += ["", "How high the true miss rate could be with this many labels: "
+                  + ", ".join(f"{c['criterion']} {top:.0%}" for c in calib if (top := highest_likely(c["misses"], c["human_fails"])) is not None) + "."]
         lines += ["", "Miss rate: Replies people failed that the judge passed. False-block rate: Replies people passed that the judge failed."]
+    if decides:
+        lines += ["", "## Who decides each criterion", "", "| Criterion | Severity | Who decides | What the judge still needs |", "|---|---|---|---|"]
+        lines += [f"| {crit} | {d['severity']} | {WHO[d['decides']]} | {d['why'] or 'Nothing, it earned this one'} |" for crit, d in decides.items()]
     lines += ["", "## Cases with findings", ""]
     for r in run.results:
         if not r.failures:
@@ -126,9 +131,6 @@ details.case>summary:focus-visible{outline:3px solid var(--violet);outline-offse
 """
 
 
-CEILING_TEXT = {"over": "over the ceiling", "within": "within the ceiling"}
-
-
 def _e(x: Any) -> str:
     return html.escape(str(x))
 
@@ -137,12 +139,18 @@ def _cls(change: str) -> str:
     return {"regressed": "regressed", "fixed": "fixed", "still failing": "sf", "still passing": "sp"}[change]
 
 
+def _could_be(c: dict[str, Any]) -> str:
+    top = highest_likely(c["misses"], c["human_fails"])
+    return "" if top is None else f"<br><span class='ev'>could be up to {top:.0%}</span>"
+
+
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" + ("" if n == 1 else "s")
 
 
 def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None = None,
-            calib: list[dict] | None = None, base: Run | None = None, note: str = "") -> str:
+            calib: list[dict] | None = None, base: Run | None = None,
+            decides: dict[str, dict] | None = None) -> str:
     s = summarize(run)
     ok, reasons = verdict
     sev = s["failures_by_severity"]
@@ -155,7 +163,7 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
            f"and rubrics {_e(rubrics)}.</p>",
            f"<div class='verdict {'ship' if ok else 'hold'}'><span class='hand'>{'Ready to ship.' if ok else 'Hold for now.'}</span>"
            + ("Every release check passed." if ok else "<ul>" + "".join(f"<li>{_e(r)}</li>" for r in reasons) + "</ul>")
-           + (f"<p class='ev'>{_e(note)}</p>" if note else "") + "</div>"]
+           + "</div>"]
     parts = [f"<b>{s['passed']} of {s['cases']}</b> cases pass", f"{_plural(sev.get('blocker', 0), 'blocker')}",
              f"{_plural(sev.get('major', 0), 'major finding')}"]
     if diff:
@@ -178,25 +186,29 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
         out.append("</table>")
 
     if calib:
-        top = next((c["ceiling"]["max_miss_rate"] for c in calib if "ceiling" in c), None)
-        ceiling = "" if top is None else f" The ceiling on the miss rate is {top:.0%}. A criterion that goes over it holds the release."
         out.append("<h2>Can we trust the judge?</h2><p class='lede'>The judge's verdicts compared with human labels. "
                    "Cohen's κ corrects for agreement by chance. Below 0.60, fix the rubric before using that criterion to gate a release. "
                    "The miss rate is the share of replies people failed that the judge passed. "
-                   "The false-block rate is the share of replies people passed that the judge failed."
-                   + ceiling + "</p>"
+                   "The false-block rate is the share of replies people passed that the judge failed. "
+                   "With few labels, the true miss rate could be far higher than the one measured, so the table shows how high.</p>"
                    "<table><tr><th>Criterion</th><th>Agreement</th><th>κ</th><th>Miss rate</th><th>False-block rate</th><th>Status</th></tr>")
         cmap = {"trusted": "tr", "usable": "us", "not trusted": "nt"}
         for c in calib:
             dis = "<br><br>".join(f"<b>{_e(d['case_id'])}</b>: people said {_e(d['human'])}, the judge said {_e(d['judge'])}."
                                   + (f" <span class='ev'>{_e(d['note'])}</span>" if d["note"] else "") for d in c["disagreements"]) or "None"
             out.append(f"<tr class='cal'><td><code>{_e(c['criterion'])}</code><br><span class='ev'>{c['n']} labels</span></td><td>{c['agreement']:.0%}</td>"
-                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}"
-                       + (f"<br><span class='ev'>{_e(CEILING_TEXT.get(c['ceiling']['result'], c['ceiling']['result'].split(', ')[-1]))}</span>" if "ceiling" in c else "") + "</td>"
+                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}{_could_be(c)}</td>"
                        f"<td>{rate_text(c['false_blocks'], c['human_passes'])}</td><td><span class='pill {cmap[c['status']]}'>{_e(c['status'])}</span></td></tr>"
                        f"<tr><td colspan='6'><span class='ev'>Where they disagreed</span><br>{dis}</td></tr>")
         out.append("</table>")
 
+    if decides:
+        out.append("<h2>Who decides each criterion?</h2><p class='lede'>The judge's grades count only where it has earned them. "
+                   "On blockers it hasn't earned, a person grades this release's replies before it can ship.</p>"
+                   "<table><tr><th>Criterion</th><th>Severity</th><th>Who decides</th><th>What the judge still needs</th></tr>")
+        out += [f"<tr><td><code>{_e(crit)}</code></td><td><span class='pill {d['severity']}'>{_e(d['severity'])}</span></td>"
+                f"<td>{_e(WHO[d['decides']])}</td><td>{_e(d['why'] or 'Nothing, it earned this one')}</td></tr>" for crit, d in decides.items()]
+        out.append("</table>")
     out.append("<h2>Every case</h2><p class='lede'>Cases with problems are open. Each one shows the conversation the finding came from.</p>")
     for r in sorted(run.results, key=lambda r: (r.passed, r.case.id)):
         badge = f"<span class='pill {'pass' if r.passed else r.worst}'>{'pass' if r.passed else r.worst}</span>"

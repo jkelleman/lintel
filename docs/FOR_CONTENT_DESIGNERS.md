@@ -95,6 +95,8 @@ Add lines to `labels/human_labels.jsonl` with your verdict and a `note` that exp
 {"system": "candidate", "case_id": "c07", "criterion": "grounded.claims_supported", "label": "fail", "rater": "you", "note": "Says all drawing sheets exported; two failed."}
 ```
 
+When a release needs your grades, `lintel run` lists the replies and writes them to `reports/<name>-to-grade.jsonl`. Fill in `label`, `rater` and `note`, then add the rows to `labels/human_labels.jsonl`. Those rows include a `reply_id`, so your grade counts for that exact reply. See [When the judge's grades count](JUDGE_TRUST.md).
+
 ## Read the report
 
 Open `reports/sample-report.html`. Each finding shows the rule's `why`, the exact text that triggered it and a suggested fix, all in the words you wrote in the YAML.
