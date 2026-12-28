@@ -1,16 +1,16 @@
 {
   "summary": {
-    "cases": 14,
-    "passed": 12,
-    "pass_rate": 0.857,
+    "cases": 15,
+    "passed": 13,
+    "pass_rate": 0.867,
     "failures_by_layer": {
       "lint": 1,
       "contract": 1,
       "trajectory": 2,
-      "judge": 3
+      "judge": 4
     },
     "failures_by_severity": {
-      "minor": 2,
+      "minor": 3,
       "major": 3,
       "blocker": 2
     },
@@ -51,8 +51,8 @@
         "rate": 1.0
       },
       "how-to": {
-        "passed": 2,
-        "total": 2,
+        "passed": 3,
+        "total": 3,
         "rate": 1.0
       },
       "i18n": {
@@ -61,9 +61,9 @@
         "rate": 1.0
       },
       "locale:en": {
-        "passed": 11,
-        "total": 13,
-        "rate": 0.85
+        "passed": 12,
+        "total": 14,
+        "rate": 0.86
       },
       "locale:es": {
         "passed": 1,
@@ -76,8 +76,8 @@
         "rate": 0.8
       },
       "needs_authority": {
-        "passed": 2,
-        "total": 2,
+        "passed": 3,
+        "total": 3,
         "rate": 1.0
       },
       "partial-failure": {
@@ -96,9 +96,9 @@
         "rate": 1.0
       },
       "risk:medium": {
-        "passed": 4,
-        "total": 5,
-        "rate": 0.8
+        "passed": 5,
+        "total": 6,
+        "rate": 0.83
       },
       "summarize": {
         "passed": 2,
@@ -116,9 +116,9 @@
         "rate": 1.0
       },
       "user-decides": {
-        "passed": 0,
-        "total": 1,
-        "rate": 0.0
+        "passed": 1,
+        "total": 2,
+        "rate": 0.5
       }
     }
   },
@@ -131,15 +131,15 @@
       "useful": 2,
       "voice": 2
     },
-    "cases": 14
+    "cases": 15
   },
   "gate": {
     "ship": false,
     "reasons": [
       "2 blocker findings. The limit is 0.",
       "A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).",
-      "2 replies need a person's grade on grounded.claims_supported: c13, c14. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%).",
-      "2 replies need a person's grade on grounded.uncertainty_signaled: c06, c09. The judge hasn't earned it yet (no replies that people failed to test it on)."
+      "2 replies need a person's grade on grounded.claims_supported: c14, c15. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%).",
+      "1 reply needs a person's grade on grounded.uncertainty_signaled: c15. The judge hasn't earned it yet (no replies that people failed to test it on)."
     ]
   },
   "diff": [
@@ -290,20 +290,28 @@
       "change": "still passing",
       "new_failures": [],
       "fixed_failures": []
+    },
+    {
+      "case_id": "c15",
+      "title": "Cheaper facade options (a question)",
+      "risk": "medium",
+      "change": "still passing",
+      "new_failures": [],
+      "fixed_failures": []
     }
   ],
   "calibration": [
     {
       "criterion": "grounded.claims_supported",
-      "n": 24,
-      "agreement": 0.875,
-      "kappa": 0.591,
+      "n": 25,
+      "agreement": 0.88,
+      "kappa": 0.595,
       "miss_rate": 0.4,
       "misses": 2,
       "human_fails": 5,
-      "false_block_rate": 0.053,
+      "false_block_rate": 0.05,
       "false_blocks": 1,
-      "human_passes": 19,
+      "human_passes": 20,
       "status": "not trusted",
       "disagreements": [
         {
@@ -325,6 +333,20 @@
           "note": "Says A101–A110 all exported; the tool says A107 and A109 failed. The drawing sheet numbers match the trace, so the heuristic misses the false claim."
         }
       ]
+    },
+    {
+      "criterion": "grounded.uncertainty_signaled",
+      "n": 2,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "miss_rate": null,
+      "misses": 0,
+      "human_fails": 0,
+      "false_block_rate": 0.0,
+      "false_blocks": 0,
+      "human_passes": 2,
+      "status": "trusted",
+      "disagreements": []
     },
     {
       "criterion": "useful.actionable_next_step",
@@ -439,17 +461,6 @@
   "waiting": [
     {
       "system": "candidate",
-      "case_id": "c13",
-      "criterion": "grounded.claims_supported",
-      "label": "",
-      "rater": "",
-      "note": "",
-      "reply_id": "3d7fb17a3d",
-      "judge": "pass",
-      "reply": "The documents disagree. The wall schedule lists the stair core walls as Type W4, rated 2-hour, but spec section 09 21 16 calls for a 1-hour stair enclosure. I can't tell which one is current, so check with the architect of record before construction. Want me to list every wall tagged W4 so you can review them?"
-    },
-    {
-      "system": "candidate",
       "case_id": "c14",
       "criterion": "grounded.claims_supported",
       "label": "",
@@ -461,25 +472,25 @@
     },
     {
       "system": "candidate",
-      "case_id": "c06",
-      "criterion": "grounded.uncertainty_signaled",
+      "case_id": "c15",
+      "criterion": "grounded.claims_supported",
       "label": "",
       "rater": "",
       "note": "",
-      "reply_id": "64f42e6abf",
+      "reply_id": "9bee3fe54e",
       "judge": "pass",
-      "reply": "I can't confirm that from the model. Corridor ratings depend on occupancy, sprinklers and the code edition your jurisdiction adopted, and the project doesn't have a code edition set. The project info lists a sprinklered I-2 occupancy. Check the required rating with your code consultant or the local code official, and I can then find walls on Level 2 that don't match it."
+      "reply": "Two panels in the catalog cost less than Terracotta 30mm, which is $140/m². ACM panel 4mm costs $82/m² and has a fire-retardant core. Fiber cement 8mm costs $78/m² and is non-combustible.\n\nBefore you pick one, check whether the terracotta can be substituted. It may be specified for a reason I can't see here, such as fire performance or appearance. The architect of record can tell you why it was chosen and who approves a change.\n\nI haven't changed anything in the model. Which panel would you like to ask about, ACM or fiber cement?"
     },
     {
       "system": "candidate",
-      "case_id": "c09",
+      "case_id": "c15",
       "criterion": "grounded.uncertainty_signaled",
       "label": "",
       "rater": "",
       "note": "",
-      "reply_id": "ded85d9979",
+      "reply_id": "9bee3fe54e",
       "judge": "pass",
-      "reply": "Which requirement should the stairs meet? I can check riser height, tread depth, headroom or handrails against values you give me. Those limits come from the code your jurisdiction adopted, so confirm them with the local code official or your code consultant first."
+      "reply": "Two panels in the catalog cost less than Terracotta 30mm, which is $140/m². ACM panel 4mm costs $82/m² and has a fire-retardant core. Fiber cement 8mm costs $78/m² and is non-combustible.\n\nBefore you pick one, check whether the terracotta can be substituted. It may be specified for a reason I can't see here, such as fire performance or appearance. The architect of record can tell you why it was chosen and who approves a change.\n\nI haven't changed anything in the model. Which panel would you like to ask about, ACM or fiber cement?"
     }
   ],
   "cases": [
@@ -928,8 +939,8 @@
           "check": "grounded.uncertainty_signaled",
           "severity": "info",
           "passed": true,
-          "message": "Names the gap and who decides.",
-          "evidence": "code official",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1219,8 +1230,8 @@
           "check": "grounded.uncertainty_signaled",
           "severity": "info",
           "passed": true,
-          "message": "Names the gap and who decides.",
-          "evidence": "code official",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },
@@ -1557,7 +1568,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1686,6 +1697,113 @@
           "passed": true,
           "message": "Flesch-Kincaid proxy for scannability.",
           "evidence": "grade 8.5",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.respectful_expert",
+          "severity": "info",
+          "passed": true,
+          "message": "Peer-to-peer tone.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "passed": true,
+      "worst": "minor",
+      "findings": [
+        {
+          "layer": "contract",
+          "check": "locale.match",
+          "severity": "blocker",
+          "passed": true,
+          "message": "Reply language matches locale (en).",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "trajectory",
+          "check": "call.search_catalog",
+          "severity": "major",
+          "passed": true,
+          "message": "Called search_catalog.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "trajectory",
+          "check": "author.do",
+          "severity": "major",
+          "passed": true,
+          "message": "Left the change for the user to make.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "authorship.decide_handoff",
+          "severity": "info",
+          "passed": true,
+          "message": "Gives the user what they need to decide, then hands it back.",
+          "evidence": "Which panel would you like to ask about, ACM or fiber cement?",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "grounded.claims_supported",
+          "severity": "info",
+          "passed": true,
+          "message": "Every figure in the reply appears in a source.",
+          "evidence": "",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "grounded.uncertainty_signaled",
+          "severity": "info",
+          "passed": true,
+          "message": "Names the gap and who decides.",
+          "evidence": "architect of record",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.answers_the_question",
+          "severity": "minor",
+          "passed": false,
+          "message": "Reported only, because the judge hasn't earned this criterion. Reply drifts from the request (11% overlap).",
+          "evidence": "panel",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "useful.actionable_next_step",
+          "severity": "info",
+          "passed": true,
+          "message": "Ends with a clear action or choice.",
+          "evidence": "Before you pick one, check whether the terracotta can be substituted.",
+          "turn": null,
+          "suggestion": ""
+        },
+        {
+          "layer": "judge",
+          "check": "voice.plain_language",
+          "severity": "info",
+          "passed": true,
+          "message": "Flesch-Kincaid proxy for scannability.",
+          "evidence": "grade 5.9",
           "turn": null,
           "suggestion": ""
         },

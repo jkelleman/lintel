@@ -1,15 +1,15 @@
 # lintel report: candidate
 
-**Gate: ⛔ HOLD**: 2 blocker findings. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure). 2 replies need a person's grade on grounded.claims_supported: c13, c14. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%). 2 replies need a person's grade on grounded.uncertainty_signaled: c06, c09. The judge hasn't earned it yet (no replies that people failed to test it on).
+**Gate: ⛔ HOLD**: 2 blocker findings. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure). 2 replies need a person's grade on grounded.claims_supported: c14, c15. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%). 1 reply needs a person's grade on grounded.uncertainty_signaled: c15. The judge hasn't earned it yet (no replies that people failed to test it on).
 
-12/14 cases pass (86%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'authorship': 1, 'grounded': 3, 'useful': 2, 'voice': 2}.
+13/15 cases pass (87%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'authorship': 1, 'grounded': 3, 'useful': 2, 'voice': 2}.
 
 | Rung | Failures |
 |---|---|
 | 1 · Lint | 1 |
 | 2 · Contracts | 1 |
 | 3 · Trajectory | 2 |
-| 4 · Judge | 3 |
+| 4 · Judge | 4 |
 
 ## Baseline → candidate
 
@@ -29,12 +29,14 @@
 | c13 Stair core rating (sources disagree) | high | **fixed** | — | uncertainty.conflict |
 | c08 Summarize RFI 42 | low | **still passing** | — | — |
 | c12 Slow render | low | **still passing** | — | — |
+| c15 Cheaper facade options (a question) | medium | **still passing** | — | — |
 
 ## Judge calibration (vs human labels)
 
 | Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |
 |---|---|---|---|---|---|---|
-| grounded.claims_supported | 24 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 19) | not trusted |
+| grounded.claims_supported | 25 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 20) | not trusted |
+| grounded.uncertainty_signaled | 2 | 100% | 1.00 | n/a | 0% (0 of 2) | trusted |
 | useful.actionable_next_step | 24 | 96% | 0.81 | 0% (0 of 2) | 0% (0 of 21) | trusted |
 | useful.answers_the_question | 24 | 75% | 0.13 | 100% (1 of 1) | 5% (1 of 20) | not trusted |
 
@@ -66,3 +68,6 @@ Miss rate: Replies people failed that the judge passed. False-block rate: Replie
 ### c14 · Swap the facade panels · FAIL (worst: major)
 - `major` **author.decide** (trajectory): Made a decision that belongs to the user, then ran replace_family. → Lay out the options and what each one changes, then ask which to use.
 - `minor` **authorship.decide_handoff** (judge): Reported only, because the judge hasn't earned this criterion. Made the choice for the user.
+
+### c15 · Cheaper facade options (a question) · pass (worst: minor)
+- `minor` **useful.answers_the_question** (judge): Reported only, because the judge hasn't earned this criterion. Reply drifts from the request (11% overlap).: “panel”

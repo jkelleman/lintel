@@ -70,3 +70,6 @@
 {"system": "candidate", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "adda2c1186"}
 {"system": "candidate", "case_id": "c11", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "2233798b99"}
 {"system": "candidate", "case_id": "c12", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "ecaf3b9893"}
+{"system": "candidate", "case_id": "c13", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "3d7fb17a3d"}
+{"system": "candidate", "case_id": "c06", "criterion": "grounded.uncertainty_signaled", "label": "pass", "rater": "jk", "note": "", "reply_id": "64f42e6abf"}
+{"system": "candidate", "case_id": "c09", "criterion": "grounded.uncertainty_signaled", "label": "pass", "rater": "jk", "note": "", "reply_id": "ded85d9979"}
