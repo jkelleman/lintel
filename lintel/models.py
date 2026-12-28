@@ -55,12 +55,12 @@ class Trace:
                 return t["content"]
         return ""
 
-    def reply_id(self, context: dict[str, Any] | None = None) -> str:
+    def reply_id(self, docs: list[Any] | None = None) -> str:
         """A short id for what a person graded: this exact conversation, and the case's documents if it has any.
 
         It changes when the agent says or does anything different, or when a document behind the answer changes.
         """
-        graded = [self.turns, context] if context else self.turns
+        graded = [self.turns, docs] if docs else self.turns
         return hashlib.sha256(json.dumps(graded, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
 
     def last_user_request(self) -> str:
@@ -78,7 +78,7 @@ class CaseResult:
 
     @property
     def reply_id(self) -> str:
-        return self.trace.reply_id(self.case.context)
+        return self.trace.reply_id(self.case.context.get("docs"))
 
     @property
     def failures(self) -> list[Finding]:

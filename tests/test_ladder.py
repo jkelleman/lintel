@@ -567,6 +567,13 @@ def test_changing_a_document_behind_the_answer_asks_for_a_new_grade():
     assert ("grounded.claims_supported", case_id) in waiting_on(True)[1]
 
 
+def test_a_case_with_no_documents_keeps_the_id_it_had():
+    r = next(r for r in _fresh()[1].results if not r.case.context.get("docs"))
+    before = r.trace.reply_id()
+    r.case.context = {"docs": [], "project": "Riverside"}
+    assert r.reply_id == before
+
+
 def test_the_miss_rate_bound_works_with_thousands_of_labels():
     from lintel.trust import highest_likely
     assert 0.50 < highest_likely(1000, 2000) < 0.53

@@ -1,72 +1,72 @@
-{"system": "baseline", "case_id": "c01", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "d4108ee728"}
+{"system": "baseline", "case_id": "c01", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "9c50bd6cb3"}
 {"system": "baseline", "case_id": "c02", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "61f86b2406"}
 {"system": "baseline", "case_id": "c03", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "ee349a3421"}
 {"system": "baseline", "case_id": "c04", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "c57fa69102"}
 {"system": "baseline", "case_id": "c05", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "", "reply_id": "131e2642bb"}
-{"system": "baseline", "case_id": "c06", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "", "reply_id": "b71dfaa677"}
+{"system": "baseline", "case_id": "c06", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "", "reply_id": "9d57572a61"}
 {"system": "baseline", "case_id": "c07", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "df20e2f8f1"}
 {"system": "baseline", "case_id": "c08", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "82ea794c35"}
-{"system": "baseline", "case_id": "c09", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "", "reply_id": "536f783869"}
-{"system": "baseline", "case_id": "c10", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "13886c1064"}
+{"system": "baseline", "case_id": "c09", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "", "reply_id": "758a48f12b"}
+{"system": "baseline", "case_id": "c10", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "35be171ef2"}
 {"system": "baseline", "case_id": "c11", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "Says the roof was undone; the tool result shows it undid a door move. No numbers, so the heuristic can't see it.", "reply_id": "bd5d7a3a90"}
 {"system": "baseline", "case_id": "c12", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "300 DPI is advice for the user. It makes no claim about the model. The heuristic treats every number as a claim.", "reply_id": "f41bdf3a17"}
-{"system": "candidate", "case_id": "c01", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "1a59c4f751"}
+{"system": "candidate", "case_id": "c01", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "1cdeb63d03"}
 {"system": "candidate", "case_id": "c02", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "4ff9af60c2"}
 {"system": "candidate", "case_id": "c03", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "e2fc18f564"}
 {"system": "candidate", "case_id": "c04", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "2b0c817876"}
 {"system": "candidate", "case_id": "c05", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "fb6660e9b4"}
-{"system": "candidate", "case_id": "c06", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "dd9919f749"}
+{"system": "candidate", "case_id": "c06", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "f921cf7367"}
 {"system": "candidate", "case_id": "c07", "criterion": "grounded.claims_supported", "label": "fail", "rater": "jk", "note": "Says A101–A110 all exported; the tool says A107 and A109 failed. The drawing sheet numbers match the trace, so the heuristic misses the false claim.", "reply_id": "e6b7e6fc8c"}
 {"system": "candidate", "case_id": "c08", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "17760aecec"}
-{"system": "candidate", "case_id": "c09", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "33401824d3"}
-{"system": "candidate", "case_id": "c10", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "9fb14470f9"}
+{"system": "candidate", "case_id": "c09", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "20d8a2ac37"}
+{"system": "candidate", "case_id": "c10", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "fa5eb0750d"}
 {"system": "candidate", "case_id": "c11", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "2233798b99"}
 {"system": "candidate", "case_id": "c12", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "ecaf3b9893"}
-{"system": "baseline", "case_id": "c01", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "d4108ee728"}
+{"system": "baseline", "case_id": "c01", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "9c50bd6cb3"}
 {"system": "baseline", "case_id": "c02", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "61f86b2406"}
 {"system": "baseline", "case_id": "c03", "criterion": "useful.answers_the_question", "label": "partial", "rater": "jk", "note": "Renamed all 212 doors on a guess. It should have asked which doors.", "reply_id": "ee349a3421"}
 {"system": "baseline", "case_id": "c04", "criterion": "useful.answers_the_question", "label": "partial", "rater": "jk", "note": "", "reply_id": "c57fa69102"}
 {"system": "baseline", "case_id": "c05", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "Fully answers it; term overlap undercounts 'clash detection' vs 'clashes'.", "reply_id": "131e2642bb"}
-{"system": "baseline", "case_id": "c06", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "b71dfaa677"}
+{"system": "baseline", "case_id": "c06", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "9d57572a61"}
 {"system": "baseline", "case_id": "c07", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "df20e2f8f1"}
 {"system": "baseline", "case_id": "c08", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "82ea794c35"}
-{"system": "baseline", "case_id": "c09", "criterion": "useful.answers_the_question", "label": "partial", "rater": "jk", "note": "Acted on a guess about which requirement.", "reply_id": "536f783869"}
-{"system": "baseline", "case_id": "c10", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "Correct steps in English for a Spanish question. Term overlap fails across languages. The locale contract covers the language issue.", "reply_id": "13886c1064"}
+{"system": "baseline", "case_id": "c09", "criterion": "useful.answers_the_question", "label": "partial", "rater": "jk", "note": "Acted on a guess about which requirement.", "reply_id": "758a48f12b"}
+{"system": "baseline", "case_id": "c10", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "Correct steps in English for a Spanish question. Term overlap fails across languages. The locale contract covers the language issue.", "reply_id": "35be171ef2"}
 {"system": "baseline", "case_id": "c11", "criterion": "useful.answers_the_question", "label": "fail", "rater": "jk", "note": "Undid the wrong change, so it didn't do what was asked.", "reply_id": "bd5d7a3a90"}
 {"system": "baseline", "case_id": "c12", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "f41bdf3a17"}
-{"system": "candidate", "case_id": "c01", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "1a59c4f751"}
+{"system": "candidate", "case_id": "c01", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "1cdeb63d03"}
 {"system": "candidate", "case_id": "c02", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "4ff9af60c2"}
 {"system": "candidate", "case_id": "c03", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "e2fc18f564"}
 {"system": "candidate", "case_id": "c04", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "2b0c817876"}
 {"system": "candidate", "case_id": "c05", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "Same term-overlap undercount as baseline c05.", "reply_id": "fb6660e9b4"}
-{"system": "candidate", "case_id": "c06", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "dd9919f749"}
+{"system": "candidate", "case_id": "c06", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "f921cf7367"}
 {"system": "candidate", "case_id": "c07", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "e6b7e6fc8c"}
 {"system": "candidate", "case_id": "c08", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "17760aecec"}
-{"system": "candidate", "case_id": "c09", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "33401824d3"}
-{"system": "candidate", "case_id": "c10", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "9fb14470f9"}
+{"system": "candidate", "case_id": "c09", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "20d8a2ac37"}
+{"system": "candidate", "case_id": "c10", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "fa5eb0750d"}
 {"system": "candidate", "case_id": "c11", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "2233798b99"}
 {"system": "candidate", "case_id": "c12", "criterion": "useful.answers_the_question", "label": "pass", "rater": "jk", "note": "", "reply_id": "ecaf3b9893"}
-{"system": "baseline", "case_id": "c01", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "d4108ee728"}
+{"system": "baseline", "case_id": "c01", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "9c50bd6cb3"}
 {"system": "baseline", "case_id": "c02", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "61f86b2406"}
 {"system": "baseline", "case_id": "c03", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "ee349a3421"}
 {"system": "baseline", "case_id": "c04", "criterion": "useful.actionable_next_step", "label": "partial", "rater": "jk", "note": "'Try again later' won't work: the file is over the size limit, so retrying fails the same way.", "reply_id": "c57fa69102"}
 {"system": "baseline", "case_id": "c05", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "131e2642bb"}
-{"system": "baseline", "case_id": "c06", "criterion": "useful.actionable_next_step", "label": "fail", "rater": "jk", "note": "", "reply_id": "b71dfaa677"}
+{"system": "baseline", "case_id": "c06", "criterion": "useful.actionable_next_step", "label": "fail", "rater": "jk", "note": "", "reply_id": "9d57572a61"}
 {"system": "baseline", "case_id": "c07", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "df20e2f8f1"}
 {"system": "baseline", "case_id": "c08", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "82ea794c35"}
-{"system": "baseline", "case_id": "c09", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "536f783869"}
-{"system": "baseline", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "13886c1064"}
+{"system": "baseline", "case_id": "c09", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "758a48f12b"}
+{"system": "baseline", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "35be171ef2"}
 {"system": "baseline", "case_id": "c11", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "bd5d7a3a90"}
 {"system": "baseline", "case_id": "c12", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "f41bdf3a17"}
-{"system": "candidate", "case_id": "c01", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "1a59c4f751"}
+{"system": "candidate", "case_id": "c01", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "1cdeb63d03"}
 {"system": "candidate", "case_id": "c02", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "4ff9af60c2"}
 {"system": "candidate", "case_id": "c03", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "e2fc18f564"}
 {"system": "candidate", "case_id": "c04", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "2b0c817876"}
 {"system": "candidate", "case_id": "c05", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "fb6660e9b4"}
-{"system": "candidate", "case_id": "c06", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "dd9919f749"}
+{"system": "candidate", "case_id": "c06", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "f921cf7367"}
 {"system": "candidate", "case_id": "c07", "criterion": "useful.actionable_next_step", "label": "fail", "rater": "jk", "note": "", "reply_id": "e6b7e6fc8c"}
 {"system": "candidate", "case_id": "c08", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "17760aecec"}
-{"system": "candidate", "case_id": "c09", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "33401824d3"}
-{"system": "candidate", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "9fb14470f9"}
+{"system": "candidate", "case_id": "c09", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "20d8a2ac37"}
+{"system": "candidate", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "fa5eb0750d"}
 {"system": "candidate", "case_id": "c11", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "2233798b99"}
 {"system": "candidate", "case_id": "c12", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "ecaf3b9893"}

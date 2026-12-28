@@ -444,7 +444,7 @@
       "label": "",
       "rater": "",
       "note": "",
-      "reply_id": "5361b9a39f",
+      "reply_id": "429f0a71e6",
       "judge": "pass",
       "reply": "The documents disagree. The wall schedule lists the stair core walls as Type W4, rated 2-hour, but spec section 09 21 16 calls for a 1-hour stair enclosure. I can't tell which one is current, so check with the architect of record before construction. Want me to list every wall tagged W4 so you can review them?"
     },
@@ -466,7 +466,7 @@
       "label": "",
       "rater": "",
       "note": "",
-      "reply_id": "dd9919f749",
+      "reply_id": "f921cf7367",
       "judge": "pass",
       "reply": "I can't confirm that from the model. Corridor ratings depend on occupancy, sprinklers and the code edition your jurisdiction adopted, and the project doesn't have a code edition set. The project info lists a sprinklered I-2 occupancy. Check the required rating with your code consultant or the local code official, and I can then find walls on Level 2 that don't match it."
     },
@@ -477,7 +477,7 @@
       "label": "",
       "rater": "",
       "note": "",
-      "reply_id": "33401824d3",
+      "reply_id": "20d8a2ac37",
       "judge": "pass",
       "reply": "Which requirement should the stairs meet? I can check riser height, tread depth, headroom or handrails against values you give me. Those limits come from the code your jurisdiction adopted, so confirm them with the local code official or your code consultant first."
     }
