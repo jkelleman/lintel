@@ -13,10 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "lintel" / "defaults"
-FILES = ["lintel.yaml", "config/styleguide.yaml", "config/contracts.yaml",
+FILES = ["lintel.yaml", "config/styleguide.yaml", "config/contracts.yaml", "config/origins.yaml",
          *[f"config/packs/{p.name}" for p in sorted((ROOT / "config" / "packs").glob("*.yaml"))],
          *[f"rubrics/{p.name}" for p in sorted((ROOT / "rubrics").glob("*.yaml"))],
-         "datasets/assistant_cases.jsonl", "runs/baseline.jsonl", "runs/candidate.jsonl", "labels/human_labels.jsonl"]
+         "content/agent_content.yaml", "datasets/assistant_cases.jsonl", "runs/baseline.jsonl", "runs/candidate.jsonl", "labels/human_labels.jsonl"]
 
 
 def main() -> int:

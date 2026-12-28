@@ -11,5 +11,5 @@ alwaysApply: true
 - Judge rubrics: one criterion per call, `pass/partial/fail/na` with observable anchors, an evidence quote and reasoning before the verdict. A judge parse failure counts as a failure.
 - Any change to a rubric's anchors bumps its `version`. Any change to `JUDGE_PROMPT` changes the prompt hash. Re-run `python -m lintel calibrate` after either.
 - English-only rules must declare `locales: [en]`.
-- Sample data is fictional. Keep real customer content and real Autodesk internal material out of the repo.
+- Sample data is fictional, except `content/agent_content.yaml`, which uses real public content. Keep real customer content and real Autodesk internal material out of the repo.
 - Add a test in `tests/test_ladder.py` for every new rule, phrased as the rule it enforces.

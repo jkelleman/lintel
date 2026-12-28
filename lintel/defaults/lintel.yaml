@@ -3,6 +3,7 @@ paths:
   dataset: datasets/assistant_cases.jsonl
   styleguide: config/styleguide.yaml
   contracts: config/contracts.yaml
+  origins: config/origins.yaml
   rubrics: rubrics
 
 gate:

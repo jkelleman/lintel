@@ -1,0 +1,51 @@
+# Review routing by content origin.
+#
+# Every piece of agent content comes from one of four places, and each one fails
+# in its own way. This file says who reviews each origin, how, and what a record
+# needs before that review can start. Content design owns it.
+#
+# Background: https://jenkelleman.medium.com/authored-generated-retrieved-or-adapted-e0ee024edcc0
+
+origins:
+  authored:
+    means: A person wrote it word for word before release.
+    queue: content-design
+    review: Read it before it ships, and check that it still matches the product.
+    needs:
+      owner: Someone has to keep the wording current when the product changes.
+      last_reviewed: Authored text drifts. Without a date, nobody can tell how old the wording is.
+      test: Name the exact-string or contract check that catches a change.
+
+  generated:
+    means: A model wrote it at run time.
+    queue: validation
+    review: Review the prompt, rules and tool descriptions that shape it, then evaluate the output.
+    needs:
+      owner: Someone has to act when the output fails its test.
+      inputs: No one can read this text before it ships, so the review covers what shapes it.
+      test: Name the golden set or validation run that grades the output.
+
+  retrieved:
+    means: It was fetched from a source someone else owns.
+    queue: source-owner
+    one_queue_per: owner        # each source owner gets their own queue
+    review: Fix problems at the source, then check that retrieval returned the right one.
+    needs:
+      owner: The fix belongs to whoever maintains the source, so the record has to name them.
+      source: Reviewers need to open the page or table the text came from.
+      last_reviewed: A stale source gives stale answers. The date shows when someone last checked it.
+      test: Name the retrieval test that checks the right source came back.
+
+  adapted:
+    means: Existing content, reshaped for a new reader, format or voice.
+    queue: fidelity-check
+    review: Compare it with the source, and trace every claim to something the source says.
+    needs:
+      owner: Someone has to update it when the source changes.
+      source: A reviewer can't check the meaning without the original.
+      test: Name the faithfulness check that compares it with the source.
+
+# Records with no origin, or one that isn't listed above, wait here until someone labels them.
+unlabeled:
+  queue: needs-origin
+  why: Without an origin, no one can tell who should review it or how to test it.

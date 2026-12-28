@@ -3,6 +3,7 @@
   python -m lintel lint "Simply click on Export."           # rung 1 on any string
   python -m lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl
   python -m lintel calibrate runs/candidate.jsonl           # judge vs. humans
+  python -m lintel route content/agent_content.yaml         # review queues by origin
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
 from .report import compare, to_html, to_markdown, write_reports
+from .route import by_queue, load_origins, load_records, route
 from .runner import evaluate, gate, load_config, summarize
 
 
@@ -97,6 +99,32 @@ def cmd_calibrate(a, cfg) -> int:
     return 0
 
 
+def cmd_route(a, cfg) -> int:
+    rules = Path(a.origins or cfg["paths"].get("origins", "config/origins.yaml"))
+    for p, fix in ((rules, "Run `lintel init` to add the starter rules, or pass --origins with the path to yours."),
+                   (Path(a.records), "Check the path to your content records.")):
+        if not p.is_file():
+            print(f"lintel couldn't find {p}. {fix}", file=sys.stderr)
+            return 2
+    try:
+        items = route(load_records(a.records), load_origins(rules))
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    held = [i for i in items if not i.ready]
+    if a.json:
+        print(json.dumps([i.to_dict() for i in items], indent=2, ensure_ascii=False))
+        return 1 if held else 0
+    for queue, group in by_queue(items).items():
+        print(f"\n{queue} ({len(group)})\n  {group[0].review}")
+        for i in group:
+            print(f"  {'✓' if i.ready else '✗'} {i.id}" + (f"  (owner: {i.owner})" if i.owner else ""))
+            for p in i.problems:
+                print(f"      fix {p['field']}: {p['why']}")
+    print(f"\n{len(items) - len(held)}/{len(items)} records ready for review")
+    return 1 if held else 0
+
+
 def cmd_init(a) -> int:
     """Copy the starter rules and sample data into a folder."""
     src = Path(__file__).parent / "defaults"
@@ -155,6 +183,11 @@ def main(argv=None) -> int:
     c.add_argument("--judge", choices=["heuristic", "claude"], default="heuristic")
     c.add_argument("--json", action="store_true")
 
+    o = sub.add_parser("route", help="Sort content records into review queues by origin")
+    o.add_argument("records", help="YAML, JSON or JSONL list of content records")
+    o.add_argument("--origins", help="path to the routing rules (default: config/origins.yaml)")
+    o.add_argument("--json", action="store_true")
+
     a = p.parse_args(argv)
     if a.cmd == "init":
         return cmd_init(a)
@@ -163,7 +196,7 @@ def main(argv=None) -> int:
               "or pass --config with the path to your config.", file=sys.stderr)
         return 2
     cfg = load_config(a.config)
-    return {"lint": cmd_lint, "run": cmd_run, "calibrate": cmd_calibrate}[a.cmd](a, cfg)
+    return {"lint": cmd_lint, "run": cmd_run, "calibrate": cmd_calibrate, "route": cmd_route}[a.cmd](a, cfg)
 
 
 if __name__ == "__main__":
