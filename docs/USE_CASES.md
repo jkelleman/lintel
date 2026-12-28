@@ -408,13 +408,16 @@ Each field has a list of signal phrases per language. Edit them to match your pr
 
 4. Read the disagreements. Revise rubric anchors, bump the rubric `version`, and run calibration again.
 5. Only gate releases on criteria with κ of 0.60 or higher.
+6. Check the miss rate and the false-block rate for each criterion before you let it gate. The miss rate is the share of replies people failed that the judge passed. The false-block rate is the share of replies people passed that the judge failed. Replies that people marked `partial` are in neither rate, and a `partial` from the judge counts as neither error.
 
 **What you get.** A clear answer to "how far can we trust this score?" for each criterion, plus a record of how the rubric changed over time.
 
 **From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.59, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
 
+The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 19 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it.
+
 **Watch for.**
-- Calibration labels need to cover failures as well as passes. If almost every label is a pass, κ becomes unstable.
+- Calibration labels need to cover failures as well as passes. If almost every label is a pass, κ becomes unstable, and the miss rate rests on a handful of replies. That's why lintel prints the counts beside each rate, and `n/a` when there are no replies to measure it on.
 - Changing the judge prompt changes the measurement. lintel stores a prompt hash with every run so you can tell when scores stop being comparable.
 
 ---

@@ -302,6 +302,12 @@
       "n": 24,
       "agreement": 0.875,
       "kappa": 0.591,
+      "miss_rate": 0.4,
+      "misses": 2,
+      "human_fails": 5,
+      "false_block_rate": 0.053,
+      "false_blocks": 1,
+      "human_passes": 19,
       "status": "not trusted",
       "disagreements": [
         {
@@ -329,6 +335,12 @@
       "n": 24,
       "agreement": 0.958,
       "kappa": 0.814,
+      "miss_rate": 0.0,
+      "misses": 0,
+      "human_fails": 2,
+      "false_block_rate": 0.0,
+      "false_blocks": 0,
+      "human_passes": 21,
       "status": "trusted",
       "disagreements": [
         {
@@ -344,6 +356,12 @@
       "n": 24,
       "agreement": 0.75,
       "kappa": 0.133,
+      "miss_rate": 1.0,
+      "misses": 1,
+      "human_fails": 1,
+      "false_block_rate": 0.05,
+      "false_blocks": 1,
+      "human_passes": 20,
       "status": "not trusted",
       "disagreements": [
         {

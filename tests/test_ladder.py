@@ -138,6 +138,29 @@ def test_kappa_perfect_and_chance():
     assert cohen_kappa(["pass"] * 9 + ["fail"], ["pass"] * 10) == 0.0  # 90% agreement, zero skill
 
 
+def test_miss_and_false_block_rates_count_opposite_errors():
+    from lintel.calibrate import error_rates
+    human = ["fail", "fail", "fail", "fail", "pass", "pass", "pass", "pass", "pass"]
+    judge = ["pass", "fail", "fail", "fail", "fail", "fail", "pass", "pass", "pass"]
+    r = error_rates(human, judge)
+    assert (r["miss_rate"], r["misses"], r["human_fails"]) == (0.25, 1, 4)
+    assert (r["false_block_rate"], r["false_blocks"], r["human_passes"]) == (0.4, 2, 5)
+
+
+def test_partial_grades_are_not_misses_or_false_blocks():
+    from lintel.calibrate import error_rates
+    r = error_rates(["partial", "partial", "fail", "pass"], ["pass", "fail", "partial", "partial"])
+    assert (r["misses"], r["human_fails"], r["false_blocks"], r["human_passes"]) == (0, 1, 0, 1)
+
+
+def test_a_rate_with_nothing_to_measure_is_left_blank():
+    from lintel.calibrate import error_rates, rate_text
+    all_pass, all_fail = error_rates(["pass"], ["pass"]), error_rates(["fail"], ["fail"])
+    assert all_pass["miss_rate"] is None and all_pass["false_block_rate"] == 0.0
+    assert all_fail["false_block_rate"] is None and all_fail["miss_rate"] == 0.0
+    assert rate_text(0, 0) == "n/a" and rate_text(2, 5) == "40% (2 of 5)"
+
+
 # ---- end to end: the headline story of the sample data
 @pytest.fixture(scope="module")
 def runs():
@@ -318,3 +341,36 @@ def test_starter_project_can_route_content(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["route", "content/agent_content.yaml"]) == 1
     assert "3/4 records ready" in capsys.readouterr().out
+
+
+# ---- the judge's error rates on the sample labels
+SAMPLE_RATES = {"grounded.claims_supported": ("40% (2 of 5)", "5% (1 of 19)"),
+                "useful.actionable_next_step": ("0% (0 of 2)", "0% (0 of 21)"),
+                "useful.answers_the_question": ("100% (1 of 1)", "5% (1 of 20)")}
+
+
+def test_every_calibration_report_shows_both_rates(tmp_path, monkeypatch, capsys):
+    import json
+    from lintel.cli import main
+    monkeypatch.chdir(ROOT)
+    assert main(["calibrate", "runs/baseline.jsonl", "runs/candidate.jsonl"]) == 0
+    command = capsys.readouterr().out
+    main(["run", "runs/candidate.jsonl", "--baseline", "runs/baseline.jsonl", "--no-gate", "--out", str(tmp_path)])
+    console = capsys.readouterr().out
+    md, page = ((tmp_path / f"candidate.{ext}").read_text(encoding="utf-8") for ext in ("md", "html"))
+    data = {c["criterion"]: c for c in json.loads((tmp_path / "candidate.json").read_text(encoding="utf-8"))["calibration"]}
+    for criterion, (miss, block) in SAMPLE_RATES.items():
+        for out in (command, console):
+            assert f"miss rate {miss}, false-block rate {block}" in out
+        assert f"| {miss} | {block} |" in md
+        assert f"<td>{miss}</td><td>{block}</td>" in page
+        assert data[criterion]["human_fails"] == int(miss.split()[-1].rstrip(")"))
+
+
+def test_error_rates_do_not_change_the_gate_or_the_trust_levels(runs):
+    from lintel.calibrate import calibrate
+    base, cand = runs
+    report = calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl"))
+    assert {c["criterion"]: c["status"] for c in report} == {
+        "grounded.claims_supported": "not trusted", "useful.actionable_next_step": "trusted",
+        "useful.answers_the_question": "not trusted"}

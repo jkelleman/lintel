@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .calibrate import rate_text
 from .models import LAYERS, SEVERITY_ORDER
 from .runner import Run, summarize
 
@@ -50,8 +51,11 @@ def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | No
         lines += [f"| {d['case_id']} {d['title']} | {d['risk']} | **{d['change']}** | {', '.join(d['new_failures']) or '—'} "
                   f"| {', '.join(d['fixed_failures']) or '—'} |" for d in diff]
     if calib:
-        lines += ["", "## Judge calibration (vs human labels)", "", "| Criterion | n | Agreement | κ | Status |", "|---|---|---|---|---|"]
-        lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {c['kappa']:.2f} | {c['status']} |" for c in calib]
+        lines += ["", "## Judge calibration (vs human labels)", "", "| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |",
+                  "|---|---|---|---|---|---|---|"]
+        lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {c['kappa']:.2f} "
+                  f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} | {c['status']} |" for c in calib]
+        lines += ["", "Miss rate: Replies people failed that the judge passed. False-block rate: Replies people passed that the judge failed."]
     lines += ["", "## Cases with findings", ""]
     for r in run.results:
         if not r.failures:
@@ -92,6 +96,7 @@ th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vert
 th{font-weight:600;color:var(--soft);font-size:14.5px}
 tr:last-child td{border-bottom:0}
 td:first-child{min-width:190px}
+.cal td{border-bottom:0;padding-bottom:0}
 .pill{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13.5px;font-weight:600;white-space:nowrap}
 .blocker,.regressed,.nt{background:#fdecea;color:#b42318}.major,.sf{background:#fff5d6;color:#8a5a00}
 .minor,.sp{background:var(--mint2);color:var(--soft)}.fixed,.pass,.tr{background:#e8f5ec;color:#1f7a3d}.us{background:#eef1fe;color:#1b38c4}
@@ -112,6 +117,7 @@ details.case>summary:focus-visible{outline:3px solid var(--violet);outline-offse
 .calls{display:block;color:var(--soft);font-size:13.5px;margin-top:4px}
 .foot{color:var(--soft);font-size:14.5px;margin-top:56px}
 @media(max-width:640px){h1{font-size:32px}.ladder{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}.tags{display:none}}
+@media(min-width:641px){.cal td{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 """
 
@@ -166,14 +172,18 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
 
     if calib:
         out.append("<h2>Can we trust the judge?</h2><p class='lede'>The judge's verdicts compared with human labels. "
-                   "Cohen's κ corrects for agreement by chance. Below 0.60, fix the rubric before using that criterion to gate a release.</p>"
-                   "<table><tr><th>Criterion</th><th>Agreement</th><th>κ</th><th>Status</th><th>Where they disagreed</th></tr>")
+                   "Cohen's κ corrects for agreement by chance. Below 0.60, fix the rubric before using that criterion to gate a release. "
+                   "The miss rate is the share of replies people failed that the judge passed. "
+                   "The false-block rate is the share of replies people passed that the judge failed.</p>"
+                   "<table><tr><th>Criterion</th><th>Agreement</th><th>κ</th><th>Miss rate</th><th>False-block rate</th><th>Status</th></tr>")
         cmap = {"trusted": "tr", "usable": "us", "not trusted": "nt"}
         for c in calib:
             dis = "<br><br>".join(f"<b>{_e(d['case_id'])}</b>: people said {_e(d['human'])}, the judge said {_e(d['judge'])}."
                                   + (f" <span class='ev'>{_e(d['note'])}</span>" if d["note"] else "") for d in c["disagreements"]) or "None"
-            out.append(f"<tr><td><code>{_e(c['criterion'])}</code><br><span class='ev'>{c['n']} labels</span></td><td>{c['agreement']:.0%}</td>"
-                       f"<td><b>{c['kappa']:.2f}</b></td><td><span class='pill {cmap[c['status']]}'>{_e(c['status'])}</span></td><td>{dis}</td></tr>")
+            out.append(f"<tr class='cal'><td><code>{_e(c['criterion'])}</code><br><span class='ev'>{c['n']} labels</span></td><td>{c['agreement']:.0%}</td>"
+                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}</td>"
+                       f"<td>{rate_text(c['false_blocks'], c['human_passes'])}</td><td><span class='pill {cmap[c['status']]}'>{_e(c['status'])}</span></td></tr>"
+                       f"<tr><td colspan='6'><span class='ev'>Where they disagreed</span><br>{dis}</td></tr>")
         out.append("</table>")
 
     out.append("<h2>Every case</h2><p class='lede'>Cases with problems are open. Each one shows the conversation the finding came from.</p>")
