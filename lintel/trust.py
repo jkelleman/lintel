@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .calibrate import STRICTEST, calibrate, people_grades, rate_text
+from .judge import can_be_na, load_rubrics
 from .models import Finding
 
 if TYPE_CHECKING:
@@ -145,7 +146,8 @@ def apply_trust(run: Run, base: Run | None, labels_path: str | Path | None,
     if s is None or not run.verdicts:
         return calib, {}, []
     decides = who_decides(calib, run.severities, s)
-    grades = load_grades(labels_path)
+    always_apply = {f'{r["id"]}.{c["id"]}' for r in load_rubrics(cfg["paths"]["rubrics"]) for c in r["criteria"] if not can_be_na(c)}
+    grades = {k: row for k, row in load_grades(labels_path).items() if not (row["label"] == "na" and row["criterion"] in always_apply)}
     if base:
         settle(base, decides, grades)
     return calib, decides, settle(run, decides, grades)

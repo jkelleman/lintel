@@ -343,34 +343,35 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
       .replace(/^(\d+) repl(?:y needs|ies need) a person's grade on ([\w.]+): .*$/, (m, n, crit) => `${n} ${n === "1" ? "reply needs" : "replies need"} your grade on this question: ${questionFor(crit)}`);
   }
 
-  // The check on screen: how to run it again with more grades, and the grades given on this page.
-  let check = { run: null, items: new Map() };
-  const keyOf = w => JSON.stringify([w.system, w.case_id, w.criterion, w.reply_id]);
-  const questionFor = crit => ([...check.items.values()].find(i => i.w.criterion === crit) || { w: { question: crit } }).w.question;
-  const graded = () => [...check.items.values()].filter(i => i.label);
-  const gradesText = () => graded().map(({ w, label, note }) => JSON.stringify({ system: w.system, case_id: w.case_id, criterion: w.criterion, label, rater: "web app", note, reply_id: w.reply_id })).join("\n");
+  // Grades given on this page last until it closes, so checking new files keeps them for replies that haven't changed.
+  const given = new Map();
+  // The check on screen: how to run it again, and the replies in it that you can grade.
+  let check = { run: null, items: [] };
+  const questionFor = crit => (check.items.find(i => i.w.criterion === crit) || { w: { question: crit } }).w.question;
+  const graded = items => items.filter(i => i.label);
+  const gradesText = items => graded(items).map(({ w, label, note }) => JSON.stringify({ system: w.system, case_id: w.case_id, criterion: w.criterion, label, rater: "web app", note, reply_id: w.reply_id })).join("\n");
   const GRADES = [["pass", "Pass"], ["partial", "Partly"], ["fail", "Fail"], ["na", "Doesn't apply"]];
 
   function startCheck(run) {
-    check = { run, items: new Map() };
-    showRun(run(""));
+    check = { run, items: [] };
+    showRun(run(gradesText([...given.values()])));
   }
 
   function gradingForm(left) {
-    const items = [...check.items.values()];
-    if (!items.length) return "";
-    const fields = items.map(({ w, label, note }, i) => `
+    if (!check.items.length) return "";
+    const fields = check.items.map(({ w, label, note }, i) => `
       <fieldset class="grade" data-item="${i}">
         <legend>${i + 1}. ${esc(w.title)}: ${esc(w.question)}</legend>
         <div class="preview">${esc(w.reply)}</div>
         <details class="inline"><summary>See the whole conversation</summary><div class="preview">${esc(w.conversation)}</div>
           ${w.documents.length ? `<p class="soft">Documents the agent had:</p>${w.documents.map(d => `<div class="preview">${esc(d)}</div>`).join("")}` : ""}</details>
-        <div class="choices">${GRADES.map(([v, t]) => `<label><input type="radio" name="grade-${i}" value="${v}"${label === v ? " checked" : ""}> ${t}</label>`).join("")}</div>
+        <details class="inline"><summary>What each grade means</summary><ul>${GRADES.filter(([v]) => v in w.scale).map(([v, t]) => `<li><b>${t}:</b> ${esc(w.scale[v])}</li>`).join("")}</ul></details>
+        <div class="choices">${GRADES.filter(([v]) => v in w.scale).map(([v, t]) => `<label><input type="radio" name="grade-${i}" value="${v}"${label === v ? " checked" : ""}> ${t}</label>`).join("")}</div>
         <label for="note-${i}">Why <span class="hint">(optional)</span></label><input type="text" id="note-${i}" data-note value="${esc(note)}">
       </fieldset>`).join("");
     return `<details class="inline" id="grading"${left ? " open" : ""}>
       <summary>${left ? `Give ${plural(left, "grade")}` : "Change your grades"}</summary>
-      <p class="soft" style="margin-top:8px">These questions cover mistakes that must be fixed before release, and lintel's judge hasn't been tested enough to decide them alone. Read each reply, then answer its question. Your grades stay on your computer.</p>
+      <p class="soft" style="margin-top:8px">These questions cover mistakes that must be fixed before release, and lintel's judge hasn't been tested enough to decide them alone. Read each reply, then answer its question. Your grades stay on your computer, and this page forgets them when you close it.</p>
       ${fields}
       <div class="actions"><button type="button" id="btn-regrade">Check again with my grades</button><button type="button" class="quiet" id="btn-grades">Download my grades</button><span class="soft" id="grade-msg" role="status"></span></div>
     </details>`;
@@ -387,7 +388,11 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   function showRun(r) {
     const box = $("version-results");
     if (!r.ok) { box.innerHTML = `<p class="error" role="alert">${esc(r.error)}</p>`; return; }
-    for (const w of r.waiting) if (!check.items.has(keyOf(w))) check.items.set(keyOf(w), { w, label: "", note: "" });
+    for (const w of r.waiting) {
+      const k = JSON.stringify([w.system, w.case_id, w.criterion, w.reply_id]);
+      if (!given.has(k)) given.set(k, { w, label: "", note: "" });
+    }
+    check.items = [...given.values()].filter(({ w }) => r.reply_ids[`${w.system}/${w.case_id}`] === w.reply_id);
     const s = r.summary, g = r.gate;
     const verdict = g.ship ? "Ready to ship" : g.only_grades_left ? "Waiting for your grades" : "Not ready yet";
     let detail = `${s.passed} of ${s.cases} conversations pass.`;
@@ -406,16 +411,15 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
     frame.addEventListener("load", () => { fit(); frame.contentDocument.addEventListener("toggle", fit, true); setTimeout(fit, 300); });
     frame.srcdoc = r.html.replace("<style>", `<style>${fonts}`);
     box.querySelector("[data-download]").addEventListener("click", () => download(r.html, "text/html", `lintel-report-${r.system}.html`));
-    if (!check.items.size) return;
-    const items = [...check.items.values()];
+    if (!check.items.length) return;
     box.querySelectorAll("[data-item]").forEach(f => {
-      const item = items[f.dataset.item];
+      const item = check.items[f.dataset.item];
       f.addEventListener("change", e => { if (e.target.type === "radio") item.label = e.target.value; });
       f.querySelector("[data-note]").addEventListener("input", e => { item.note = e.target.value; });
     });
-    const needOne = () => { if (graded().length) return false; $("grade-msg").textContent = "Grade at least one reply first."; return true; };
-    $("btn-regrade").addEventListener("click", e => { if (!needOne()) busy(e.target, "Checking…", () => { showRun(check.run(gradesText())); box.scrollIntoView({ block: "start" }); }); });
-    $("btn-grades").addEventListener("click", () => { if (!needOne()) download(gradesText() + "\n", "application/x-ndjson", `lintel-grades-${r.system}.jsonl`); });
+    const needOne = () => { if (graded(check.items).length) return false; $("grade-msg").textContent = "Grade at least one reply first."; return true; };
+    $("btn-regrade").addEventListener("click", e => { if (!needOne()) busy(e.target, "Checking…", () => { showRun(check.run(gradesText([...given.values()]))); box.scrollIntoView({ block: "start" }); }); });
+    $("btn-grades").addEventListener("click", () => { if (!needOne()) download(gradesText(check.items) + "\n", "application/x-ndjson", `lintel-grades-${r.system}.jsonl`); });
   }
 
   function busy(btn, label, work) {

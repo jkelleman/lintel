@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .data import load_data
-from .judge import load_rubrics, render_transcript
+from .judge import can_be_na, load_rubrics, render_transcript
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .report import compare, to_html
 from .runner import evaluate, gate, load_config, summarize
@@ -129,10 +129,12 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
     diff = compare(base, run) if base else None
     verdict = gate(run, cfg, base, waiting_reasons(waiting, decides))
     s = summarize(run)
-    questions = {f'{r["id"]}.{c["id"]}': " ".join(c["question"].split()) for r in load_rubrics(cfg["paths"]["rubrics"]) for c in r["criteria"]}
+    rubric = {f'{r["id"]}.{c["id"]}': c for r in load_rubrics(cfg["paths"]["rubrics"]) for c in r["criteria"]}
     results = run.by_id()
     # Everything a person needs to grade a reply. The judge's grade stays out so it doesn't sway theirs.
-    to_grade = [{**{k: v for k, v in w.items() if k != "judge"}, "question": questions[w["criterion"]], "title": results[w["case_id"]].case.title,
+    to_grade = [{**{k: v for k, v in w.items() if k != "judge"}, "question": " ".join(rubric[w["criterion"]]["question"].split()),
+                 "scale": {**rubric[w["criterion"]]["scale"], **({"na": rubric[w["criterion"]]["na"]} if can_be_na(rubric[w["criterion"]]) else {})},
+                 "title": results[w["case_id"]].case.title,
                  "conversation": render_transcript(results[w["case_id"]].trace),
                  "documents": [f'{d.get("title", "")}: {d.get("text", "")}' for d in results[w["case_id"]].case.context.get("docs", [])]}
                 for w in waiting]
@@ -143,6 +145,7 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
                     "regressions": sum(d["change"] == "regressed" for d in diff or [])},
         "gate": {"ship": verdict[0], "reasons": verdict[1], "only_grades_left": bool(waiting) and gate(run, cfg, base)[0]},
         "waiting": to_grade,
+        "reply_ids": run.reply_ids(),
         "system": run.system,
         "html": to_html(run, verdict, diff, calib, base, decides),
     })

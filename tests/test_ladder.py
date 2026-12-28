@@ -599,6 +599,17 @@ def test_the_web_app_lets_people_grade_their_own_version():
     assert again["gate"]["ship"] and again["waiting"] == []
 
 
+def test_does_not_apply_cannot_clear_a_question_that_always_applies():
+    import json
+    from lintel import web
+    rows = [x for x in (ROOT / "runs/candidate.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x)["case_id"] not in ("c07", "c14")]
+    waiting = json.loads(web.run_check(str(ROOT), "\n".join(rows)))["waiting"]
+    assert all(("na" in w["scale"]) == (w["criterion"] == "grounded.uncertainty_signaled") for w in waiting)
+    grades = "\n".join(json.dumps({**w, "label": "na"}) for w in waiting)
+    left = json.loads(web.run_check(str(ROOT), "\n".join(rows), labels_text=grades))["waiting"]
+    assert {w["criterion"] for w in left} == {"grounded.claims_supported"} and len(left) == len(rows)
+
+
 def test_the_web_app_page_offers_grading():
     page = (ROOT / "docs/app.html").read_text(encoding="utf-8")
     assert 'id="f-labels"' in page and "Check again with my grades" in page
