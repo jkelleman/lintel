@@ -65,7 +65,7 @@ lintel's sample data comes from architecture, engineering and construction (AEC)
 | **Judge** | Level 4: grades replies against a rubric. Can be a script or an LLM. |
 | **Rubric** | A list of questions a judge answers about each reply, with descriptions of pass, partial and fail. |
 | **Calibration** | Comparing the judge's grades with grades from people to see how far the judge can be trusted. |
-| **Cohen's κ (kappa)** | A measure of agreement that removes the agreement you'd get by chance. lintel trusts a judge criterion at 0.60 or higher. |
+| **Cohen's κ (kappa)** | A measure of agreement that removes the agreement you'd get by chance. A judge criterion needs 0.60 or higher, on at least one reply people failed, before it can gate a release. |
 | **Origin** | Where a piece of agent content came from: Authored, generated, retrieved or adapted. The origin decides who reviews it and how it's tested. |
 | **Miss rate** | The share of replies people failed that the judge passed. These are the bad replies that would reach users. |
 | **Miss-rate ceiling** | The highest miss rate a team accepts from the judge on a blocker. Over the ceiling, people grade instead. Set as `max_miss_rate` in `lintel.yaml`. |

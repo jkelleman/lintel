@@ -29,6 +29,9 @@ class Run:
     def keyed_verdicts(self) -> dict[str, dict[str, str]]:
         return {f"{self.system}/{cid}": v for cid, v in self.verdicts.items()}
 
+    def reply_ids(self) -> dict[str, str]:
+        return {f"{self.system}/{r.case.id}": r.reply_id for r in self.results}
+
 
 def load_config(path: str | Path = "lintel.yaml") -> dict[str, Any]:
     return load_data(path)

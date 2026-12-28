@@ -23,11 +23,28 @@ errors. A reply that people marked "partial" is in neither rate. A judge's
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 from .models import read_jsonl
 
 TRUSTED, USABLE = 0.80, 0.60
+STRICTEST = {"fail": 3, "partial": 2, "pass": 1, "na": 0}
+
+
+def people_grades(labels_path: str | Path) -> list[dict[str, Any]]:
+    """One grade per reply and criterion. When people disagree, the strictest grade counts, whatever the order of the rows.
+
+    Rows with no label are skipped, because nobody has filled them in yet.
+    """
+    grades: dict[tuple[str, ...], dict[str, Any]] = {}
+    for row in read_jsonl(labels_path):
+        if not row.get("label"):
+            continue
+        key = (row["system"], row["case_id"], row["criterion"], row.get("reply_id") or "")
+        if key not in grades or STRICTEST.get(row["label"], -1) > STRICTEST.get(grades[key]["label"], -1):
+            grades[key] = row
+    return list(grades.values())
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:
@@ -57,18 +74,24 @@ def rate_text(count: int, total: int) -> str:
     return f"{count / total:.0%} ({count} of {total})" if total else "n/a"
 
 
-def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str) -> list[dict[str, Any]]:
+def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str,
+              reply_ids: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Compare judge verdicts to human labels.
 
     verdicts: {"<system>/<case_id>": {criterion: verdict}}
-    labels:   {system, case_id, criterion, label, rater, note}
+    labels:   {system, case_id, criterion, label, rater, note, reply_id}
+    reply_ids: {"<system>/<case_id>": reply_id} for the replies the judge just graded. A label that names a
+               different reply is left out, because it says nothing about this one. Labels without a reply_id count.
     """
     human = defaultdict(dict)
     notes = {}
-    for row in read_jsonl(labels_path):
-        if not row.get("label"):
-            continue  # a row from the grading sheet that nobody has filled in
+    for row in people_grades(labels_path):
         key = f'{row["system"]}/{row["case_id"]}'
+        if row.get("reply_id") and reply_ids and reply_ids.get(key, row["reply_id"]) != row["reply_id"]:
+            continue
+        held = human[row["criterion"]].get(key)
+        if held and STRICTEST.get(held, -1) >= STRICTEST.get(row["label"], -1):
+            continue  # an older label with no reply_id covers the same reply
         human[row["criterion"]][key] = row["label"]
         notes[(row["criterion"], key)] = row.get("note", "")
 
