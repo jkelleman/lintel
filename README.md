@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-64%20passing-2347e8" alt="64 tests passing">
+  <img src="https://img.shields.io/badge/tests-88%20passing-2347e8" alt="88 tests passing">
   <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>
@@ -130,7 +130,7 @@ I built lintel to show how content design can own AI quality, from the style gui
 
 - **Content systems as code.** A style guide, an error-recovery framework and rubrics that run on every change, written so content designers can edit them.
 - **Eval design for agents.** Checks on what an agent does (confirmations, clarifying questions, honest reporting, undo) as well as what it says.
-- **LLM-as-judge with calibration.** One criterion per judge call, with each criterion checked against human labels using Cohen's κ before it can gate a release. Calibration also reports how often the judge passes a bad reply (miss rate) or fails a good one (false-block rate).
+- **LLM-as-judge with calibration.** One criterion per judge call, with each criterion checked against human labels using Cohen's κ before it can gate a release. Calibration also reports how often the judge passes a bad reply (miss rate) or fails a good one (false-block rate). Until the judge earns a blocker, [people decide it](docs/JUDGE_TRUST.md).
 - **Product judgment.** Severity levels, a per-case release gate, 16 use cases, and a [90-day pilot plan](docs/EXPLAINED.md#6-a-90-day-pilot) for an Autodesk Assistant surface.
 
 It builds on my work at Microsoft, where I led the Fabric Unified Error Framework and trained human reviewers and LLM judges to grade AI output consistently. The [case study](docs/CASE_STUDY.md) covers the decisions and the alternatives I rejected.
@@ -146,6 +146,7 @@ It builds on my work at Microsoft, where I led the Fabric Unified Error Framewor
 | [Sample report](reports/sample-report.md) | What a lintel report looks like ([styled version](https://jkelleman.github.io/lintel/sample-report.html)) |
 | [Case study](docs/CASE_STUDY.md) | Design decisions, alternatives I rejected, and what the sample run shows |
 | [For content designers](docs/FOR_CONTENT_DESIGNERS.md) | How to change rules, add cases and label replies |
+| [When the judge's grades count](docs/JUDGE_TRUST.md) | The rule for trusting the judge, why the limits are what they are, and the options I rejected |
 | [Writing rubrics](docs/WRITING_RUBRICS.md) | How to write rubric questions a judge can follow |
 | [Roadmap](docs/ROADMAP.md) | The web app, Python package, GitHub Action and features to come |
 

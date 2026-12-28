@@ -14,6 +14,8 @@ Kappa doesn't say which way the judge is wrong, so each criterion also gets:
   miss rate         share of replies people failed that the judge passed
   false-block rate  share of replies people passed that the judge failed
 
+trust.py uses these numbers to decide whether the judge's grades count.
+
 Only a clear pass on a fail, or a clear fail on a pass, counts as one of these
 errors. A reply that people marked "partial" is in neither rate. A judge's
 "partial" is a disagreement, and it still shows in agreement and kappa.
@@ -64,6 +66,8 @@ def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str) -> list[dic
     human = defaultdict(dict)
     notes = {}
     for row in read_jsonl(labels_path):
+        if not row.get("label"):
+            continue  # a row from the grading sheet that nobody has filled in
         key = f'{row["system"]}/{row["case_id"]}'
         human[row["criterion"]][key] = row["label"]
         notes[(row["criterion"], key)] = row.get("note", "")

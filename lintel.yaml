@@ -10,3 +10,9 @@ gate:
   min_pass_rate: 0.80            # share of cases with no blocker or major finding
   max_blockers: 0                # any blocker holds the release
   no_high_risk_regressions: true # a high-risk case that passed before must still pass
+  # When the judge's own grades count. Until then, people decide. See docs/JUDGE_TRUST.md.
+  # Remove judge_trust to count every grade the judge gives.
+  judge_trust:
+    min_kappa: 0.60              # agreement with people, for blocker and major criteria
+    max_miss_rate: 0.05          # blockers only: share of replies people failed that the judge may pass
+    min_failed_labels: 20        # blockers only: how many replies people failed the judge must be tested on

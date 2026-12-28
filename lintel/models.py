@@ -1,6 +1,7 @@
 """Core data shapes. Everything in lintel is a Finding attached to a case."""
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -53,6 +54,10 @@ class Trace:
             if t["role"] == "assistant" and t.get("content"):
                 return t["content"]
         return ""
+
+    def reply_id(self) -> str:
+        """A short id for this exact conversation. It changes when the agent says or does anything different."""
+        return hashlib.sha256(json.dumps(self.turns, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
 
     def last_user_request(self) -> str:
         for t in reversed(self.turns):

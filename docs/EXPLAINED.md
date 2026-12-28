@@ -94,7 +94,7 @@ This framing follows public research that Autodesk's content design team shared 
 
 Then **calibration** compares the judge's grades with grades from people, and reports Cohen's κ (kappa). κ measures agreement after removing the agreement you'd get by chance. A judge only gates a release on criteria where κ is 0.60 or higher.
 
-κ doesn't say which way a judge is wrong, so calibration also reports two error rates for each criterion. The **miss rate** is the share of replies people failed that the judge passed. The **false-block rate** is the share of replies people passed that the judge failed. A false block costs a reviewer a few minutes, while a miss can reach a user.
+κ doesn't say which way a judge is wrong, so calibration also reports two error rates for each criterion. The **miss rate** is the share of replies people failed that the judge passed. The **false-block rate** is the share of replies people passed that the judge failed. A false block costs a reviewer a few minutes, while a miss can reach a user. So a blocker asks more of the judge: At least 20 replies that people failed, and a miss rate of 5% or lower. Until then, a person grades those replies. [When the judge's grades count](JUDGE_TRUST.md) explains the numbers.
 
 Finally, the **release gate** compares the new agent version with the current one and decides whether it can ship. It checks each high-risk case on its own, so one serious regression is enough to hold a release, even when the average score goes up.
 

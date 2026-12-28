@@ -21,6 +21,7 @@ class Run:
     results: list[CaseResult]
     verdicts: dict[str, dict[str, str]] = field(default_factory=dict)  # case_id -> criterion -> verdict
     meta: dict[str, Any] = field(default_factory=dict)
+    severities: dict[str, str] = field(default_factory=dict)           # judge criterion -> severity
 
     def by_id(self) -> dict[str, CaseResult]:
         return {r.case.id: r for r in self.results}
@@ -68,7 +69,8 @@ def evaluate(traces_path: str | Path, cfg: dict[str, Any], judge_kind: str = "he
     if hasattr(judge, "parse_failures"):
         meta["judge_parse_failures"] = judge.parse_failures
     system = traces[0].system if traces else "unknown"
-    return Run(system, judge.name, results, verdicts, meta)
+    severities = {f'{r["id"]}.{c["id"]}': c["severity"] for r in rubrics for c in r["criteria"]}
+    return Run(system, judge.name, results, verdicts, meta, severities)
 
 
 def summarize(run: Run) -> dict[str, Any]:
@@ -93,8 +95,12 @@ def summarize(run: Run) -> dict[str, Any]:
     }
 
 
-def gate(run: Run, cfg: dict[str, Any], baseline: Run | None = None) -> tuple[bool, list[str]]:
-    """Ship/no-ship. Averages hide regressions, so high-risk cases are gated one by one."""
+def gate(run: Run, cfg: dict[str, Any], baseline: Run | None = None,
+         waiting: list[str] | None = None) -> tuple[bool, list[str]]:
+    """Ship/no-ship. Averages hide regressions, so high-risk cases are gated one by one.
+
+    waiting holds the reasons a release needs people first (see trust.py).
+    """
     g = cfg["gate"]
     s = summarize(run)
     reasons = []
@@ -109,4 +115,5 @@ def gate(run: Run, cfg: dict[str, Any], baseline: Run | None = None) -> tuple[bo
             b = base.get(r.case.id)
             if r.case.risk == "high" and b and b.passed and not r.passed:
                 reasons.append(f"A high-risk case got worse: {r.case.id}, {r.case.title}.")
+    reasons += waiting or []
     return not reasons, reasons
