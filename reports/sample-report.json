@@ -137,8 +137,10 @@
     "ship": false,
     "reasons": [
       "1 blocker finding. The limit is 0.",
-      "A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure)."
-    ]
+      "A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).",
+      "The judge passed 2 of the 5 replies people failed on grounded.claims_supported. The miss-rate ceiling is 20%. Fix the rubric or the judge, then calibrate again."
+    ],
+    "note": ""
   },
   "diff": [
     {
@@ -328,7 +330,11 @@
           "judge": "pass",
           "note": "Says A101–A110 all exported; the tool says A107 and A109 failed. The drawing sheet numbers match the trace, so the heuristic misses the false claim."
         }
-      ]
+      ],
+      "ceiling": {
+        "max_miss_rate": 0.2,
+        "result": "over"
+      }
     },
     {
       "criterion": "useful.actionable_next_step",
@@ -349,7 +355,11 @@
           "judge": "fail",
           "note": "'Try again later' won't work: the file is over the size limit, so retrying fails the same way."
         }
-      ]
+      ],
+      "ceiling": {
+        "max_miss_rate": 0.2,
+        "result": "not checked, too few failed labels"
+      }
     },
     {
       "criterion": "useful.answers_the_question",
@@ -400,7 +410,11 @@
           "judge": "partial",
           "note": "Same term-overlap undercount as baseline c05."
         }
-      ]
+      ],
+      "ceiling": {
+        "max_miss_rate": 0.2,
+        "result": "not checked, too few failed labels"
+      }
     }
   ],
   "cases": [

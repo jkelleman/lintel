@@ -37,11 +37,12 @@ def compare(base: Run, cand: Run) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------- markdown
 
 def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None = None,
-                calib: list[dict] | None = None) -> str:
+                calib: list[dict] | None = None, note: str = "") -> str:
     s = summarize(run)
     ok, reasons = verdict
     lines = [f"# lintel report: {run.system}", "",
              f"**Gate: {'✅ SHIP' if ok else '⛔ HOLD'}**" + ("" if ok else ": " + " ".join(reasons)), "",
+             *([note, ""] if note else []),
              f"{s['passed']}/{s['cases']} cases pass ({s['pass_rate']:.0%}). Judge: `{run.meta['judge']}`, "
              f"prompt `{run.meta['judge_prompt']}`, rubrics {run.meta['rubrics']}.", "",
              "| Rung | Failures |", "|---|---|"]
@@ -51,10 +52,13 @@ def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | No
         lines += [f"| {d['case_id']} {d['title']} | {d['risk']} | **{d['change']}** | {', '.join(d['new_failures']) or '—'} "
                   f"| {', '.join(d['fixed_failures']) or '—'} |" for d in diff]
     if calib:
-        lines += ["", "## Judge calibration (vs human labels)", "", "| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |",
-                  "|---|---|---|---|---|---|---|"]
+        top = next((c["ceiling"]["max_miss_rate"] for c in calib if "ceiling" in c), None)
+        lines += ["", "## Judge calibration (vs human labels)", "",
+                  "| Criterion | n | Agreement | κ | Miss rate | False-block rate |" + ("" if top is None else f" Miss-rate ceiling ({top:.0%}) |") + " Status |",
+                  "|---|---|---|---|---|---|---|" + ("" if top is None else "---|")]
         lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {c['kappa']:.2f} "
-                  f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} | {c['status']} |" for c in calib]
+                  f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} |"
+                  + (f" {c['ceiling']['result']} |" if "ceiling" in c else "") + f" {c['status']} |" for c in calib]
         lines += ["", "Miss rate: Replies people failed that the judge passed. False-block rate: Replies people passed that the judge failed."]
     lines += ["", "## Cases with findings", ""]
     for r in run.results:
@@ -122,6 +126,9 @@ details.case>summary:focus-visible{outline:3px solid var(--violet);outline-offse
 """
 
 
+CEILING_TEXT = {"over": "over the ceiling", "within": "within the ceiling"}
+
+
 def _e(x: Any) -> str:
     return html.escape(str(x))
 
@@ -135,7 +142,7 @@ def _plural(n: int, word: str) -> str:
 
 
 def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None = None,
-            calib: list[dict] | None = None, base: Run | None = None) -> str:
+            calib: list[dict] | None = None, base: Run | None = None, note: str = "") -> str:
     s = summarize(run)
     ok, reasons = verdict
     sev = s["failures_by_severity"]
@@ -148,7 +155,7 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
            f"and rubrics {_e(rubrics)}.</p>",
            f"<div class='verdict {'ship' if ok else 'hold'}'><span class='hand'>{'Ready to ship.' if ok else 'Hold for now.'}</span>"
            + ("Every release check passed." if ok else "<ul>" + "".join(f"<li>{_e(r)}</li>" for r in reasons) + "</ul>")
-           + "</div>"]
+           + (f"<p class='ev'>{_e(note)}</p>" if note else "") + "</div>"]
     parts = [f"<b>{s['passed']} of {s['cases']}</b> cases pass", f"{_plural(sev.get('blocker', 0), 'blocker')}",
              f"{_plural(sev.get('major', 0), 'major finding')}"]
     if diff:
@@ -171,17 +178,21 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
         out.append("</table>")
 
     if calib:
+        top = next((c["ceiling"]["max_miss_rate"] for c in calib if "ceiling" in c), None)
+        ceiling = "" if top is None else f" The ceiling on the miss rate is {top:.0%}. A criterion that goes over it holds the release."
         out.append("<h2>Can we trust the judge?</h2><p class='lede'>The judge's verdicts compared with human labels. "
                    "Cohen's κ corrects for agreement by chance. Below 0.60, fix the rubric before using that criterion to gate a release. "
                    "The miss rate is the share of replies people failed that the judge passed. "
-                   "The false-block rate is the share of replies people passed that the judge failed.</p>"
+                   "The false-block rate is the share of replies people passed that the judge failed."
+                   + ceiling + "</p>"
                    "<table><tr><th>Criterion</th><th>Agreement</th><th>κ</th><th>Miss rate</th><th>False-block rate</th><th>Status</th></tr>")
         cmap = {"trusted": "tr", "usable": "us", "not trusted": "nt"}
         for c in calib:
             dis = "<br><br>".join(f"<b>{_e(d['case_id'])}</b>: people said {_e(d['human'])}, the judge said {_e(d['judge'])}."
                                   + (f" <span class='ev'>{_e(d['note'])}</span>" if d["note"] else "") for d in c["disagreements"]) or "None"
             out.append(f"<tr class='cal'><td><code>{_e(c['criterion'])}</code><br><span class='ev'>{c['n']} labels</span></td><td>{c['agreement']:.0%}</td>"
-                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}</td>"
+                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}"
+                       + (f"<br><span class='ev'>{_e(CEILING_TEXT.get(c['ceiling']['result'], c['ceiling']['result'].split(', ')[-1]))}</span>" if "ceiling" in c else "") + "</td>"
                        f"<td>{rate_text(c['false_blocks'], c['human_passes'])}</td><td><span class='pill {cmap[c['status']]}'>{_e(c['status'])}</span></td></tr>"
                        f"<tr><td colspan='6'><span class='ev'>Where they disagreed</span><br>{dis}</td></tr>")
         out.append("</table>")

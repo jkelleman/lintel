@@ -15,7 +15,10 @@ Kappa doesn't say which way the judge is wrong, so each criterion also gets:
   false-block rate  share of replies people passed that the judge failed
 
 Only a clear pass on a fail, or a clear fail on a pass, counts as one of these
-errors. A reply that people marked "partial" is in neither rate. A judge's
+errors. A project can set a ceiling on the miss rate (gate.max_miss_rate), and
+the gate holds a release when a judge criterion goes over it.
+
+A reply that people marked "partial" is in neither rate. A judge's
 "partial" is a disagreement, and it still shows in agreement and kappa.
 """
 from __future__ import annotations
@@ -53,6 +56,41 @@ def error_rates(human: list[str], judge: list[str]) -> dict[str, Any]:
 def rate_text(count: int, total: int) -> str:
     """Show the counts with the rate, because 40% of 5 replies is weaker evidence than 40% of 50."""
     return f"{count / total:.0%} ({count} of {total})" if total else "n/a"
+
+
+def ceiling_settings(cfg: dict[str, Any]) -> tuple[float, int] | None:
+    """The miss-rate ceiling from lintel.yaml, or None when the project doesn't set one."""
+    g = cfg.get("gate") or {}
+    top = g.get("max_miss_rate")
+    if top is None:
+        return None
+    if isinstance(top, bool) or not isinstance(top, (int, float)) or not 0 <= top <= 1:
+        raise ValueError(f"max_miss_rate in your config is {top!r}. Use a share from 0 to 1, such as 0.20 for 20%.")
+    least = g.get("min_failed_labels", 5)
+    if isinstance(least, bool) or not isinstance(least, int) or least < 0:
+        raise ValueError(f"min_failed_labels in your config is {least!r}. Use a whole number, such as 5.")
+    return float(top), least
+
+
+def check_ceiling(report: list[dict[str, Any]], severities: dict[str, str], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Mark each criterion as over or within the miss-rate ceiling, or say why it wasn't checked.
+
+    Only criteria that can fail a case are checked, because a miss on the others can't let a release through.
+    """
+    settings = ceiling_settings(cfg)
+    if settings is None:
+        return report
+    top, least = settings
+    out = []
+    for c in report:
+        if severities.get(c["criterion"]) not in ("blocker", "major"):
+            result = "not checked, can't fail a case"
+        elif c["human_fails"] < max(least, 1):
+            result = "not checked, too few failed labels"
+        else:
+            result = "over" if c["misses"] / c["human_fails"] > top + 1e-9 else "within"
+        out.append({**c, "ceiling": {"max_miss_rate": top, "result": result}})
+    return out
 
 
 def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str) -> list[dict[str, Any]]:

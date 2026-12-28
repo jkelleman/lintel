@@ -11,11 +11,11 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .calibrate import calibrate
+from .calibrate import calibrate, check_ceiling
 from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .report import compare, to_html
-from .runner import evaluate, gate, load_config, summarize
+from .runner import ceiling_note, evaluate, gate, load_config, summarize
 
 SEVERITIES = ("minor", "major", "blocker")
 
@@ -120,13 +120,13 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
             if labels_text.strip():
                 (t / "labels.jsonl").write_text(labels_text, encoding="utf-8")
                 keyed = {**(base.keyed_verdicts() if base else {}), **run.keyed_verdicts()}
-                calib = calibrate(keyed, str(t / "labels.jsonl")) or None
+                calib = check_ceiling(calibrate(keyed, str(t / "labels.jsonl")), run.severities, cfg) or None
         except ValueError as e:
             return _error(str(e))
         except Exception as e:  # unexpected shape in an uploaded file
             return _error(f"lintel couldn't read these files: {type(e).__name__}: {e}")
     diff = compare(base, run) if base else None
-    verdict = gate(run, cfg, base)
+    verdict = gate(run, cfg, base, calib)
     s = summarize(run)
     return _ok({
         "summary": {"cases": s["cases"], "passed": s["passed"], "pass_rate": s["pass_rate"],
@@ -135,7 +135,7 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
                     "regressions": sum(d["change"] == "regressed" for d in diff or [])},
         "gate": {"ship": verdict[0], "reasons": verdict[1]},
         "system": run.system,
-        "html": to_html(run, verdict, diff, calib, base),
+        "html": to_html(run, verdict, diff, calib, base, ceiling_note(cfg, calib)),
     })
 
 

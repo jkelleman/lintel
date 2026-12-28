@@ -10,3 +10,6 @@ gate:
   min_pass_rate: 0.80            # share of cases with no blocker or major finding
   max_blockers: 0                # any blocker holds the release
   no_high_risk_regressions: true # a high-risk case that passed before must still pass
+  # The next two need human labels. They cover judge criteria that can fail a case (blocker or major).
+  max_miss_rate: 0.20            # share of replies people failed that the judge may pass. Remove it to turn the ceiling off
+  min_failed_labels: 5           # with fewer failed labels than this, one miss swings the rate too far to use

@@ -12,13 +12,13 @@ import json
 import sys
 from pathlib import Path
 
-from .calibrate import calibrate, rate_text
+from .calibrate import calibrate, ceiling_settings, check_ceiling, rate_text
 from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
 from .report import compare, to_html, to_markdown, write_reports
 from .route import by_queue, load_origins, load_records, route
-from .runner import evaluate, gate, load_config, summarize
+from .runner import ceiling_note, evaluate, gate, load_config, summarize
 
 
 def _print_findings(fs) -> None:
@@ -32,6 +32,10 @@ def _print_findings(fs) -> None:
 def _error_rates(c) -> str:
     return (f"miss rate {rate_text(c['misses'], c['human_fails'])}, "
             f"false-block rate {rate_text(c['false_blocks'], c['human_passes'])}")
+
+
+def _ceiling(c) -> str:
+    return f"miss-rate ceiling {c['ceiling']['max_miss_rate']:.0%}: {c['ceiling']['result']}"
 
 
 def cmd_lint(a, cfg) -> int:
@@ -64,8 +68,9 @@ def cmd_run(a, cfg) -> int:
     calib = None
     if a.labels and Path(a.labels).is_file() and "judge" in layers:
         keyed = {**(base.keyed_verdicts() if base else {}), **run.keyed_verdicts()}
-        calib = calibrate(keyed, a.labels)
-    verdict = gate(run, cfg, base)
+        calib = check_ceiling(calibrate(keyed, a.labels), run.severities, cfg)
+    verdict = gate(run, cfg, base, calib)
+    note = ceiling_note(cfg, calib, layers)
 
     s = summarize(run)
     ok, reasons = verdict
@@ -80,25 +85,34 @@ def cmd_run(a, cfg) -> int:
         for c in calib:
             print(f"  judge κ {c['kappa']:>5.2f}  {c['status']:<11} {c['criterion']}")
             print(f"                 {_error_rates(c)}")
+            if "ceiling" in c:
+                print(f"                 {_ceiling(c)}")
     print(f"\n  GATE: {'SHIP' if ok else 'HOLD'}" + ("" if ok else "\n   - " + "\n   - ".join(reasons)))
 
+    if note:
+        print(f"  Note: {note}")
+
     name = a.name or run.system
-    data = {"summary": s, "meta": run.meta, "gate": {"ship": ok, "reasons": reasons}, "diff": diff, "calibration": calib,
+    data = {"summary": s, "meta": run.meta, "gate": {"ship": ok, "reasons": reasons, "note": note}, "diff": diff, "calibration": calib,
             "cases": [{"id": r.case.id, "passed": r.passed, "worst": r.worst,
                        "findings": [f.to_dict() for f in r.findings]} for r in run.results]}
-    paths = write_reports(a.out, name, to_markdown(run, verdict, diff, calib), to_html(run, verdict, diff, calib, base), data)
+    paths = write_reports(a.out, name, to_markdown(run, verdict, diff, calib, note), to_html(run, verdict, diff, calib, base, note), data)
     print("  reports: " + ", ".join(str(p) for p in paths))
     return 0 if ok or a.no_gate else 1
 
 
 def cmd_calibrate(a, cfg) -> int:
-    keyed = {}
+    keyed, severities = {}, {}
     for path in a.traces:
-        keyed.update(evaluate(path, cfg, a.judge, ("judge",)).keyed_verdicts())
-    report = calibrate(keyed, a.labels)
+        run = evaluate(path, cfg, a.judge, ("judge",))
+        keyed.update(run.keyed_verdicts())
+        severities.update(run.severities)
+    report = check_ceiling(calibrate(keyed, a.labels), severities, cfg)
     for c in report:
         print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={c['kappa']:.2f}  {c['status']}")
         print(f"    {_error_rates(c)}")
+        if "ceiling" in c:
+            print(f"    {_ceiling(c)}")
         for d in c["disagreements"]:
             print(f"    {d['case_id']}: human={d['human']} judge={d['judge']}  {d['note']}")
     if a.json:
@@ -203,6 +217,11 @@ def main(argv=None) -> int:
               "or pass --config with the path to your config.", file=sys.stderr)
         return 2
     cfg = load_config(a.config)
+    try:
+        ceiling_settings(cfg)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
     return {"lint": cmd_lint, "run": cmd_run, "calibrate": cmd_calibrate, "route": cmd_route}[a.cmd](a, cfg)
 
 

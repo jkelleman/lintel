@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-64%20passing-2347e8" alt="64 tests passing">
+  <img src="https://img.shields.io/badge/tests-78%20passing-2347e8" alt="78 tests passing">
   <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>
@@ -130,7 +130,7 @@ I built lintel to show how content design can own AI quality, from the style gui
 
 - **Content systems as code.** A style guide, an error-recovery framework and rubrics that run on every change, written so content designers can edit them.
 - **Eval design for agents.** Checks on what an agent does (confirmations, clarifying questions, honest reporting, undo) as well as what it says.
-- **LLM-as-judge with calibration.** One criterion per judge call, with each criterion checked against human labels using Cohen's κ before it can gate a release. Calibration also reports how often the judge passes a bad reply (miss rate) or fails a good one (false-block rate).
+- **LLM-as-judge with calibration.** One criterion per judge call, with each criterion checked against human labels using Cohen's κ before it can gate a release. Calibration also reports how often the judge passes a bad reply (miss rate) or fails a good one (false-block rate), and a ceiling on the miss rate can hold a release.
 - **Product judgment.** Severity levels, a per-case release gate, 16 use cases, and a [90-day pilot plan](docs/EXPLAINED.md#6-a-90-day-pilot) for an Autodesk Assistant surface.
 
 It builds on my work at Microsoft, where I led the Fabric Unified Error Framework and trained human reviewers and LLM judges to grade AI output consistently. The [case study](docs/CASE_STUDY.md) covers the decisions and the alternatives I rejected.

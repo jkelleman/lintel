@@ -363,7 +363,7 @@ def test_every_calibration_report_shows_both_rates(tmp_path, monkeypatch, capsys
         for out in (command, console):
             assert f"miss rate {miss}, false-block rate {block}" in out
         assert f"| {miss} | {block} |" in md
-        assert f"<td>{miss}</td><td>{block}</td>" in page
+        assert f"<td>{miss}<br>" in page and "over the ceiling" in page and f"<td>{block}</td>" in page
         assert data[criterion]["human_fails"] == int(miss.split()[-1].rstrip(")"))
 
 
@@ -374,3 +374,71 @@ def test_error_rates_do_not_change_the_gate_or_the_trust_levels(runs):
     assert {c["criterion"]: c["status"] for c in report} == {
         "grounded.claims_supported": "not trusted", "useful.actionable_next_step": "trusted",
         "useful.answers_the_question": "not trusted"}
+
+
+# ---- the ceiling on the miss rate
+def _ceiling(misses, fails, severity="blocker", **settings):
+    from lintel.calibrate import check_ceiling
+    row = {"criterion": "c", "misses": misses, "human_fails": fails}
+    return check_ceiling([row], {"c": severity}, {"gate": {"max_miss_rate": 0.20, "min_failed_labels": 5, **settings}})[0]
+
+
+@pytest.mark.parametrize("misses, fails, result", [(0, 5, "within"), (1, 5, "within"), (2, 5, "over"), (4, 20, "within"), (5, 20, "over")])
+def test_a_judge_over_the_ceiling_is_caught_and_one_at_the_ceiling_is_not(misses, fails, result):
+    assert _ceiling(misses, fails)["ceiling"]["result"] == result
+
+
+def test_too_few_failed_labels_are_reported_as_not_checked():
+    assert _ceiling(1, 1)["ceiling"]["result"] == "not checked, too few failed labels"
+    assert _ceiling(0, 0, min_failed_labels=0)["ceiling"]["result"] == "not checked, too few failed labels"
+
+
+def test_the_ceiling_only_covers_criteria_that_can_fail_a_case():
+    assert _ceiling(5, 5, "major")["ceiling"]["result"] == "over"
+    assert _ceiling(5, 5, "minor")["ceiling"]["result"] == "not checked, can't fail a case"
+
+
+def test_a_project_with_no_ceiling_gates_as_before(runs):
+    from lintel.calibrate import calibrate, check_ceiling
+    from lintel.runner import ceiling_note
+    base, cand = runs
+    old = {**CFG, "gate": {k: v for k, v in CFG["gate"].items() if k not in ("max_miss_rate", "min_failed_labels")}}
+    calib = check_ceiling(calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl")),
+                          cand.severities, old)
+    assert all("ceiling" not in c for c in calib)
+    assert gate(cand, old, base, calib) == gate(cand, old, base)
+    assert ceiling_note(old, None) == ""
+
+
+def test_the_ceiling_alone_can_hold_a_release(runs):
+    from lintel.calibrate import calibrate, check_ceiling
+    base, cand = runs
+    easy = {**CFG, "gate": {"min_pass_rate": 0, "max_blockers": 99, "max_miss_rate": 0.20, "min_failed_labels": 5}}
+    labels = calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl"))
+    ok, reasons = gate(cand, easy, base, check_ceiling(labels, cand.severities, easy))
+    assert not ok and len(reasons) == 1 and "2 of the 5" in reasons[0] and "grounded.claims_supported" in reasons[0]
+    loose = {**easy, "gate": {**easy["gate"], "max_miss_rate": 0.40}}
+    assert gate(cand, loose, base, check_ceiling(labels, cand.severities, loose)) == (True, [])
+
+
+def test_a_ceiling_with_no_labels_says_it_was_not_checked(tmp_path, monkeypatch, capsys):
+    from lintel.cli import main
+    monkeypatch.chdir(ROOT)
+    run = ["run", "runs/candidate.jsonl", "--no-gate", "--out", str(tmp_path), "--labels", "missing.jsonl"]
+    main(run)
+    assert "ceiling wasn't checked" in capsys.readouterr().out
+    assert all("ceiling wasn&#x27;t checked" in f.read_text(encoding="utf-8") or "ceiling wasn't checked" in f.read_text(encoding="utf-8")
+               for f in tmp_path.iterdir())
+    main([*run, "--layers", "lint,contract"])  # no judge, so there's nothing for a ceiling to cover
+    assert "Note:" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", ["20", "-0.1", "true", "high"])
+def test_a_ceiling_that_is_not_a_share_is_explained(tmp_path, monkeypatch, capsys, value):
+    from lintel.cli import main
+    main(["init", str(tmp_path)])
+    monkeypatch.chdir(tmp_path)
+    f = tmp_path / "lintel.yaml"
+    f.write_text(f.read_text(encoding="utf-8").replace("max_miss_rate: 0.20", f"max_miss_rate: {value}"), encoding="utf-8")
+    assert main(["run", "runs/candidate.jsonl"]) == 2
+    assert "max_miss_rate" in capsys.readouterr().err

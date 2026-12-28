@@ -80,7 +80,7 @@ Each use case has a status:
 **From the sample data.** The candidate fixes 11 cases and passes 12 of 14. It still holds, because case c07 (a PDF export of construction drawing sheets that partly failed) got worse: the agent now says "Done!" when two sheets failed.
 
 **Watch for.**
-- Gate settings live in `lintel.yaml` (`min_pass_rate`, `max_blockers`, `no_high_risk_regressions`). Set them with the team before the first release, so the bar is agreed ahead of time.
+- Gate settings live in `lintel.yaml` (`min_pass_rate`, `max_blockers`, `no_high_risk_regressions`, `max_miss_rate`). Set them with the team before the first release, so the bar is agreed ahead of time.
 - If a case is flaky because the agent's output varies, run it several times and save each run as its own trace file. Compare the runs before treating one result as a regression.
 
 ---
@@ -409,12 +409,15 @@ Each field has a list of signal phrases per language. Edit them to match your pr
 4. Read the disagreements. Revise rubric anchors, bump the rubric `version`, and run calibration again.
 5. Only gate releases on criteria with κ of 0.60 or higher.
 6. Check the miss rate and the false-block rate for each criterion before you let it gate. The miss rate is the share of replies people failed that the judge passed. The false-block rate is the share of replies people passed that the judge failed. Replies that people marked `partial` are in neither rate, and a `partial` from the judge counts as neither error.
+7. Set a ceiling on the miss rate with `max_miss_rate` in `lintel.yaml`. `run` holds the release when a criterion goes over it. The ceiling covers criteria that can fail a case (`blocker` or `major`), and skips any with fewer failed labels than `min_failed_labels`.
 
 **What you get.** A clear answer to "how far can we trust this score?" for each criterion, plus a record of how the rubric changed over time.
 
 **From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.59, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
 
 The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 19 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it.
+
+With the starter ceiling of 20%, `claims_supported` holds the release. The other two criteria have only 1 and 2 failed labels, so lintel says they weren't checked. The way past this hold is a clearer rubric or a better judge, since changing the agent can't fix how the judge grades.
 
 **Watch for.**
 - Calibration labels need to cover failures as well as passes. If almost every label is a pass, κ becomes unstable, and the miss rate rests on a handful of replies. That's why lintel prints the counts beside each rate, and `n/a` when there are no replies to measure it on.

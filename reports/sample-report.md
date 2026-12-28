@@ -1,6 +1,6 @@
 # lintel report: candidate
 
-**Gate: ⛔ HOLD**: 1 blocker finding. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).
+**Gate: ⛔ HOLD**: 1 blocker finding. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure). The judge passed 2 of the 5 replies people failed on grounded.claims_supported. The miss-rate ceiling is 20%. Fix the rubric or the judge, then calibrate again.
 
 12/14 cases pass (86%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'authorship': 1, 'grounded': 3, 'useful': 2, 'voice': 2}.
 
@@ -32,11 +32,11 @@
 
 ## Judge calibration (vs human labels)
 
-| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |
-|---|---|---|---|---|---|---|
-| grounded.claims_supported | 24 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 19) | not trusted |
-| useful.actionable_next_step | 24 | 96% | 0.81 | 0% (0 of 2) | 0% (0 of 21) | trusted |
-| useful.answers_the_question | 24 | 75% | 0.13 | 100% (1 of 1) | 5% (1 of 20) | not trusted |
+| Criterion | n | Agreement | κ | Miss rate | False-block rate | Miss-rate ceiling (20%) | Status |
+|---|---|---|---|---|---|---|---|
+| grounded.claims_supported | 24 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 19) | over | not trusted |
+| useful.actionable_next_step | 24 | 96% | 0.81 | 0% (0 of 2) | 0% (0 of 21) | not checked, too few failed labels | trusted |
+| useful.answers_the_question | 24 | 75% | 0.13 | 100% (1 of 1) | 5% (1 of 20) | not checked, too few failed labels | not trusted |
 
 Miss rate: Replies people failed that the judge passed. False-block rate: Replies people passed that the judge failed.
 
