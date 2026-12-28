@@ -1,0 +1,37 @@
+# Sample content records for `lintel route`.
+#
+# All four are real, public content. The first two are the records printed in
+# "Content provenance for AI agents", unchanged except for the added text line:
+# https://jenkelleman.medium.com/authored-generated-retrieved-or-adapted-e0ee024edcc0
+# The last two describe content in this repo.
+
+- id: rerun-semantics-question
+  text: Should a rerun fail, append, deduplicate, or replace existing data?
+  origin: authored
+  owner: content-design
+  review: content-design, before release
+  test: exact-string and contract checks
+  last_reviewed: 2026-12-16
+
+# This record has no last_reviewed date, so lintel flags it.
+- id: lakehouse-forbidden-fix
+  text: Grant the organizational account at least Contributor role in the workspace with the Lakehouse.
+  origin: retrieved
+  source: learn.microsoft.com/fabric/data-factory/connector-troubleshoot-lakehouse
+  owner: docs
+  review: source owner
+  test: retrieval golden set
+
+# The judge writes its reasoning at run time, so there is no fixed text to list.
+- id: lintel-judge-reasoning
+  origin: generated
+  owner: content-design
+  inputs: [lintel/judge.py, rubrics/]
+  test: calibration against labels/human_labels.jsonl
+
+- id: vocabulary-autodesk-assistant
+  text: Autodesk describes it as an agentic application that detects user intent and coordinates product features, domain agents and services.
+  origin: adapted
+  source: autodesk.com/trust/trusted-ai/ai-transparency-cards
+  owner: content-design
+  test: claim-by-claim comparison with the source

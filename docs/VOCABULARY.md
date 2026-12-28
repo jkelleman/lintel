@@ -66,6 +66,7 @@ lintel's sample data comes from architecture, engineering and construction (AEC)
 | **Rubric** | A list of questions a judge answers about each reply, with descriptions of pass, partial and fail. |
 | **Calibration** | Comparing the judge's grades with grades from people to see how far the judge can be trusted. |
 | **Cohen's κ (kappa)** | A measure of agreement that removes the agreement you'd get by chance. lintel trusts a judge criterion at 0.60 or higher. |
+| **Origin** | Where a piece of agent content came from: Authored, generated, retrieved or adapted. The origin decides who reviews it and how it's tested. |
 | **Severity** | How serious a finding is: `blocker` holds the release, `major` fails the case, `minor` is reported. |
 | **Release gate** | The final ship or hold decision for a new agent version. |
 | **Regression** | A case that passed in the baseline and fails in the candidate. |

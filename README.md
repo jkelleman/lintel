@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-27%20passing-2347e8" alt="27 tests passing">
+  <img src="https://img.shields.io/badge/tests-59%20passing-2347e8" alt="59 tests passing">
   <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>
@@ -114,6 +114,14 @@ python -m lintel lint "Simply click on Export. It's guaranteed to work!"
 python -m lintel run runs/candidate.jsonl --baseline runs/baseline.jsonl
 ```
 
+To send each piece of agent content to the right reviewer, label where it came from and run:
+
+```bash
+python -m lintel route content/agent_content.yaml
+```
+
+See [Route reviews by origin](docs/FOR_CONTENT_DESIGNERS.md#route-reviews-by-origin).
+
 `run` writes an HTML report to `reports/`. To check every pull request, add the [GitHub Action](docs/ROADMAP.md#phase-3-github-action). lintel runs offline by default. Add `--judge claude` to use Claude as the judge (needs `pip install -e ".[claude]"` and an API key).
 
 ## About this project
@@ -145,12 +153,13 @@ It builds on my work at Microsoft, where I led the Fabric Unified Error Framewor
 <summary><b>Repo map and roadmap</b></summary>
 
 ```
-config/      styleguide.yaml, contracts.yaml        rules owned by content design
+config/      styleguide, contracts, origins         rules owned by content design
+content/     agent_content.yaml                     sample content records, labeled by origin
 rubrics/     grounded, useful, voice, authorship    one criterion per judge call
 datasets/    assistant_cases.jsonl                  cases and expected behavior
 runs/        baseline.jsonl, candidate.jsonl        agent traces
 labels/      human_labels.jsonl                     human labels for calibration
-lintel/      lint, contracts, trajectory, judge, calibrate, runner, report, cli
+lintel/      lint, contracts, trajectory, judge, calibrate, runner, report, route, cli
 reports/     sample-report.html, .md, .json
 docs/        explainer, use cases, vocabulary, case study, rubric guide, content designer guide, Autodesk context
 action.yml   GitHub Action that runs lintel on pull requests

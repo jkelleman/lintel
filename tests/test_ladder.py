@@ -232,3 +232,89 @@ def test_button_labels_are_short_and_sentence_case():
 
 def test_vague_link_text_is_flagged():
     assert "link.vague" in ids(lint_text("Click here", GUIDE, kind="link"))
+
+
+# ---- review routing by content origin
+def _route(**fields):
+    from lintel.route import load_origins, route
+    return route([{"id": "x", **fields}], load_origins(CFG["paths"]["origins"]))[0]
+
+
+def _missing(item):
+    return {p["field"] for p in item.problems}
+
+
+COMPLETE = {
+    "authored": {"owner": "content-design", "last_reviewed": "2026-12-16", "test": "exact string"},
+    "generated": {"owner": "content-design", "inputs": ["prompt"], "test": "golden set"},
+    "retrieved": {"owner": "docs", "source": "learn.microsoft.com", "last_reviewed": "2026-12-16", "test": "retrieval set"},
+    "adapted": {"owner": "content-design", "source": "learn.microsoft.com", "test": "faithfulness"},
+}
+
+
+@pytest.mark.parametrize("origin, queue", [("authored", "content-design"), ("generated", "validation"),
+                                           ("retrieved", "source-owner: docs"), ("adapted", "fidelity-check")])
+def test_each_origin_has_its_own_review_queue(origin, queue):
+    item = _route(origin=origin, **COMPLETE[origin])
+    assert item.queue == queue and item.ready
+
+
+@pytest.mark.parametrize("origin, field", [(o, f) for o, fields in COMPLETE.items() for f in fields])
+def test_a_record_missing_what_its_review_needs_is_flagged(origin, field):
+    item = _route(origin=origin, **{**COMPLETE[origin], field: ""})
+    assert _missing(item) == {field}
+
+
+def test_retrieved_content_goes_to_whoever_owns_the_source():
+    a = _route(origin="retrieved", **{**COMPLETE["retrieved"], "owner": "pricing-team"})
+    b = _route(origin="retrieved", **{**COMPLETE["retrieved"], "owner": None})
+    assert a.queue == "source-owner: pricing-team"
+    assert b.queue == "source-owner: no owner yet" and not b.ready
+
+
+@pytest.mark.parametrize("origin", [None, "", "borrowed", ["authored", "generated"]])
+def test_content_with_no_known_origin_waits_for_a_label(origin):
+    item = _route(origin=origin, owner="content-design")
+    assert item.queue == "needs-origin" and _missing(item) == {"origin"}
+
+
+def test_origin_is_read_the_same_in_any_case():
+    assert _route(origin=" Authored ", **COMPLETE["authored"]).ready
+
+
+def test_last_reviewed_must_be_a_real_date():
+    item = _route(origin="authored", **{**COMPLETE["authored"], "last_reviewed": "last spring"})
+    assert _missing(item) == {"last_reviewed"}
+
+
+def test_two_records_cannot_share_an_id():
+    from lintel.route import load_origins, route
+    row = {"id": "x", "origin": "authored", **COMPLETE["authored"]}
+    assert [i.ready for i in route([row, row], load_origins(CFG["paths"]["origins"]))] == [True, False]
+
+
+def test_sample_content_routes_to_four_queues(capsys):
+    import json
+    from lintel.cli import main
+    code = main(["--config", str(ROOT / "lintel.yaml"), "route", str(ROOT / "content" / "agent_content.yaml"),
+                 "--origins", CFG["paths"]["origins"], "--json"])
+    rows = {r["id"]: r for r in json.loads(capsys.readouterr().out)}
+    assert [r["queue"] for r in rows.values()] == ["content-design", "source-owner: docs", "validation", "fidelity-check"]
+    assert code == 1 and [i for i, r in rows.items() if not r["ready"]] == ["lakehouse-forbidden-fix"]
+
+
+@pytest.mark.parametrize("name, text", [("a.jsonl", "not json"), ("a.json", "{"), ("a.yaml", "- id: [x"), ("a.yaml", ""),
+                                        ("a.yaml", "- just text")])
+def test_unreadable_records_are_explained(tmp_path, capsys, name, text):
+    from lintel.cli import main
+    (tmp_path / name).write_text(text)
+    assert main(["--config", str(ROOT / "lintel.yaml"), "route", str(tmp_path / name), "--origins", CFG["paths"]["origins"]]) == 2
+    assert name in capsys.readouterr().err
+
+
+def test_starter_project_can_route_content(tmp_path, monkeypatch, capsys):
+    from lintel.cli import main
+    main(["init", str(tmp_path)])
+    monkeypatch.chdir(tmp_path)
+    assert main(["route", "content/agent_content.yaml"]) == 1
+    assert "3/4 records ready" in capsys.readouterr().out

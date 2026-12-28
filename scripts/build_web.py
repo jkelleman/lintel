@@ -29,6 +29,7 @@ def build() -> str:
 
     as_json(ROOT / "config" / "styleguide.yaml", "config/styleguide.json")
     as_json(ROOT / "config" / "contracts.yaml", "config/contracts.json")
+    as_json(ROOT / "config" / "origins.yaml", "config/origins.json")
     for r in sorted((ROOT / "rubrics").glob("*.yaml")):
         as_json(r, f"rubrics/{r.stem}.json")
     for pk in sorted((ROOT / "config" / "packs").glob("*.yaml")):
@@ -37,6 +38,7 @@ def build() -> str:
     cfg = yaml.safe_load((ROOT / "lintel.yaml").read_text(encoding="utf-8"))
     cfg["paths"]["styleguide"] = "config/styleguide.json"
     cfg["paths"]["contracts"] = "config/contracts.json"
+    cfg["paths"]["origins"] = "config/origins.json"
     files["lintel.json"] = json.dumps(cfg, indent=1)
 
     for rel in ["datasets/assistant_cases.jsonl", "runs/baseline.jsonl", "runs/candidate.jsonl", "labels/human_labels.jsonl"]:

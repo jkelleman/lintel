@@ -55,6 +55,38 @@ Add a line to `datasets/assistant_cases.jsonl`. The `expect` field is where your
 
 Tags turn on extra rubric criteria. For example, `needs_authority` checks that a code-compliance answer names who makes the final call.
 
+## Route reviews by origin
+
+One agent reply can mix words from four places, and each needs its own reviewer. I explain why in [Content provenance for AI agents](https://jenkelleman.medium.com/authored-generated-retrieved-or-adapted-e0ee024edcc0). Give each piece of content a record with an `origin`:
+
+```yaml
+- id: rerun-semantics-question
+  origin: authored
+  owner: content-design
+  test: exact-string and contract checks
+  last_reviewed: 2026-12-16
+```
+
+Then sort the records into review queues:
+
+```bash
+python -m lintel route content/agent_content.yaml
+```
+
+| Origin | Goes to | The record needs |
+|---|---|---|
+| `authored` | `content-design` | `owner`, `last_reviewed`, `test` |
+| `generated` | `validation` | `owner`, `inputs`, `test` |
+| `retrieved` | `source-owner`, with one queue for each owner | `owner`, `source`, `last_reviewed`, `test` |
+| `adapted` | `fidelity-check` | `owner`, `source`, `test` |
+| Missing or misspelled | `needs-origin` | An origin from this table |
+
+A ✗ marks a record that isn't ready for review, with the field to fix and the reason. The command exits with 1 when any record has a ✗, so it can hold a pull request in CI. Add `--json` to send the queues to another tool.
+
+To rename a queue or change what a record needs, edit `config/origins.yaml`. If your project started before this file existed, run `lintel init` again. It adds the new files and keeps yours.
+
+**What it can't do:** lintel trusts the label. It can't tell whether a line was really authored or generated, and it doesn't run the test a record names. When a reply mixes origins, give each part its own record.
+
 ## Label replies for calibration
 
 Add lines to `labels/human_labels.jsonl` with your verdict and a `note` that explains it. Notes on disagreements are what you'll use to improve rubrics.
