@@ -32,11 +32,13 @@
 
 ## Judge calibration (vs human labels)
 
-| Criterion | n | Agreement | κ | Status |
-|---|---|---|---|---|
-| grounded.claims_supported | 24 | 88% | 0.59 | not trusted |
-| useful.actionable_next_step | 24 | 96% | 0.81 | trusted |
-| useful.answers_the_question | 24 | 75% | 0.13 | not trusted |
+| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |
+|---|---|---|---|---|---|---|
+| grounded.claims_supported | 24 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 19) | not trusted |
+| useful.actionable_next_step | 24 | 96% | 0.81 | 0% (0 of 2) | 0% (0 of 21) | trusted |
+| useful.answers_the_question | 24 | 75% | 0.13 | 100% (1 of 1) | 5% (1 of 20) | not trusted |
+
+Miss rate: Replies people failed that the judge passed. False-block rate: Replies people passed that the judge failed.
 
 ## Cases with findings
 

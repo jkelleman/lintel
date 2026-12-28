@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .calibrate import calibrate
+from .calibrate import calibrate, rate_text
 from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
@@ -27,6 +27,11 @@ def _print_findings(fs) -> None:
     for f in fs:
         ev = f': "{f.evidence}"' if f.evidence else ""
         print(f"  {f.severity:<7} {f.check}{ev}\n          {f.message}" + (f"\n          fix: {f.suggestion}" if f.suggestion else ""))
+
+
+def _error_rates(c) -> str:
+    return (f"miss rate {rate_text(c['misses'], c['human_fails'])}, "
+            f"false-block rate {rate_text(c['false_blocks'], c['human_passes'])}")
 
 
 def cmd_lint(a, cfg) -> int:
@@ -74,6 +79,7 @@ def cmd_run(a, cfg) -> int:
     if calib:
         for c in calib:
             print(f"  judge κ {c['kappa']:>5.2f}  {c['status']:<11} {c['criterion']}")
+            print(f"                 {_error_rates(c)}")
     print(f"\n  GATE: {'SHIP' if ok else 'HOLD'}" + ("" if ok else "\n   - " + "\n   - ".join(reasons)))
 
     name = a.name or run.system
@@ -92,6 +98,7 @@ def cmd_calibrate(a, cfg) -> int:
     report = calibrate(keyed, a.labels)
     for c in report:
         print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={c['kappa']:.2f}  {c['status']}")
+        print(f"    {_error_rates(c)}")
         for d in c["disagreements"]:
             print(f"    {d['case_id']}: human={d['human']} judge={d['judge']}  {d['note']}")
     if a.json:

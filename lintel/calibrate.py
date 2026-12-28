@@ -9,6 +9,14 @@ Rule of thumb used here:
   kappa >= 0.80  trusted: can gate releases on its own
   kappa >= 0.60  usable: gate, but sample disagreements weekly
   kappa <  0.60  not trusted: rewrite the rubric anchors before relying on it
+
+Kappa doesn't say which way the judge is wrong, so each criterion also gets:
+  miss rate         share of replies people failed that the judge passed
+  false-block rate  share of replies people passed that the judge failed
+
+Only a clear pass on a fail, or a clear fail on a pass, counts as one of these
+errors. A reply that people marked "partial" is in neither rate. A judge's
+"partial" is a disagreement, and it still shows in agreement and kappa.
 """
 from __future__ import annotations
 
@@ -29,6 +37,22 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     if pe == 1.0:
         return 1.0 if po == 1.0 else 0.0
     return round((po - pe) / (1 - pe), 3)
+
+
+def error_rates(human: list[str], judge: list[str]) -> dict[str, Any]:
+    """Miss and false-block rates, with the counts behind them. A rate is None when there's nothing to measure it on."""
+    failed = [j for h, j in zip(human, judge) if h == "fail"]
+    passed = [j for h, j in zip(human, judge) if h == "pass"]
+    misses, blocks = failed.count("pass"), passed.count("fail")
+    return {"miss_rate": round(misses / len(failed), 3) if failed else None,
+            "misses": misses, "human_fails": len(failed),
+            "false_block_rate": round(blocks / len(passed), 3) if passed else None,
+            "false_blocks": blocks, "human_passes": len(passed)}
+
+
+def rate_text(count: int, total: int) -> str:
+    """Show the counts with the rate, because 40% of 5 replies is weaker evidence than 40% of 50."""
+    return f"{count / total:.0%} ({count} of {total})" if total else "n/a"
 
 
 def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str) -> list[dict[str, Any]]:
@@ -59,5 +83,5 @@ def calibrate(verdicts: dict[str, dict[str, str]], labels_path: str) -> list[dic
         status = "trusted" if k >= TRUSTED else "usable" if k >= USABLE else "not trusted"
         report.append({"criterion": crit, "n": len(pairs),
                        "agreement": round(sum(x == y for x, y in pairs) / len(pairs), 3),
-                       "kappa": k, "status": status, "disagreements": disagreements})
+                       "kappa": k, **error_rates(h, j), "status": status, "disagreements": disagreements})
     return report
