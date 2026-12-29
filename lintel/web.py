@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .data import load_data
+from .judge import can_be_na, load_rubrics, render_transcript
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .report import compare, to_html
 from .runner import evaluate, gate, load_config, summarize
@@ -128,19 +129,30 @@ def run_check(root: str, traces_text: str, baseline_text: str = "", cases_text: 
     diff = compare(base, run) if base else None
     verdict = gate(run, cfg, base, waiting_reasons(waiting, decides))
     s = summarize(run)
+    rubric = {f'{r["id"]}.{c["id"]}': c for r in load_rubrics(cfg["paths"]["rubrics"]) for c in r["criteria"]}
+    results = run.by_id()
+    # Everything a person needs to grade a reply. The judge's grade stays out so it doesn't sway theirs.
+    to_grade = [{**{k: v for k, v in w.items() if k != "judge"}, "question": " ".join(rubric[w["criterion"]]["question"].split()),
+                 "scale": {**rubric[w["criterion"]]["scale"], **({"na": rubric[w["criterion"]]["na"]} if can_be_na(rubric[w["criterion"]]) else {})},
+                 "title": results[w["case_id"]].case.title,
+                 "conversation": render_transcript(results[w["case_id"]].trace),
+                 "documents": [f'{d.get("title", "")}: {d.get("text", "")}' for d in results[w["case_id"]].case.context.get("docs", [])]}
+                for w in waiting]
     return _ok({
         "summary": {"cases": s["cases"], "passed": s["passed"], "pass_rate": s["pass_rate"],
                     "blockers": s["failures_by_severity"].get("blocker", 0),
                     "majors": s["failures_by_severity"].get("major", 0),
                     "regressions": sum(d["change"] == "regressed" for d in diff or [])},
-        "gate": {"ship": verdict[0], "reasons": verdict[1]},
+        "gate": {"ship": verdict[0], "reasons": verdict[1], "only_grades_left": bool(waiting) and gate(run, cfg, base)[0]},
+        "waiting": to_grade,
+        "reply_ids": run.reply_ids(),
         "system": run.system,
         "html": to_html(run, verdict, diff, calib, base, decides),
     })
 
 
-def sample(root: str, extra_rules_json: str = "[]", pack: str = "") -> str:
+def sample(root: str, extra_rules_json: str = "[]", pack: str = "", grades_text: str = "") -> str:
     root = Path(root)
     read = lambda p: (root / p).read_text(encoding="utf-8")
     return run_check(str(root), read("runs/candidate.jsonl"), read("runs/baseline.jsonl"), "",
-                     read("labels/human_labels.jsonl"), extra_rules_json, pack)
+                     read("labels/human_labels.jsonl").rstrip("\n") + "\n" + grades_text, extra_rules_json, pack)

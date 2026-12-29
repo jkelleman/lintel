@@ -92,7 +92,7 @@ In the sample data, case c13 has a wall schedule and a spec that disagree on a f
 
 This framing follows public research that Autodesk's content design team shared from Autodesk University 2026, where they asked customers who should author each step.
 
-Then **calibration** compares the judge's grades with grades from people, and reports Cohen's κ (kappa). κ measures agreement after removing the agreement you'd get by chance. A judge only gates a release on criteria where κ is 0.60 or higher.
+Then **calibration** compares the judge's grades with grades from people, and reports Cohen's κ (kappa). κ measures agreement after removing the agreement you'd get by chance. A judge only gates a release on criteria where κ is 0.60 or higher and people failed at least one of the replies it was tested on.
 
 κ doesn't say which way a judge is wrong, so calibration also reports two error rates for each criterion. The **miss rate** is the share of replies people failed that the judge passed. The **false-block rate** is the share of replies people passed that the judge failed. A false block costs a reviewer a few minutes, while a miss can reach a user. So a blocker asks more of the judge: At least 20 replies that people failed, and a miss rate of 5% or lower. Until then, a person grades those replies. [When the judge's grades count](JUDGE_TRUST.md) explains the numbers.
 

@@ -407,7 +407,7 @@ Each field has a list of signal phrases per language. Edit them to match your pr
    ```
 
 4. Read the disagreements. Revise rubric anchors, bump the rubric `version`, and run calibration again.
-5. Only gate releases on criteria with κ of 0.60 or higher. The `judge_trust` settings in `lintel.yaml` apply this for you.
+5. Only gate releases on criteria with κ of 0.60 or higher, measured on at least one reply people failed. The `judge_trust` settings in `lintel.yaml` apply this for you.
 6. Check the miss rate and the false-block rate for each criterion before you let it gate. The miss rate is the share of replies people failed that the judge passed. The false-block rate is the share of replies people passed that the judge failed. Replies that people marked `partial` are in neither rate, and a `partial` from the judge counts as neither error.
 7. For blockers, set a ceiling on the miss rate and a minimum number of failed labels. Until the judge meets both, `run` lists the replies a person needs to grade, and the release waits for them. See [When the judge's grades count](JUDGE_TRUST.md).
 
@@ -480,7 +480,7 @@ Put each check on the cheapest level that can catch it.
 | A required part of a reply in a certain situation | Level 2, `config/contracts.yaml` | After an error, say what happened, why, what's safe, what's next |
 | About which tools ran, in what order, and what was reported | Level 3, case `expect` | Ask before `purge_unused`; never claim success after a failure |
 | About meaning, accuracy or tone | Level 4, `rubrics/` | Every number in the reply appears in the trace |
-| About whether level 4 can be trusted | Calibration, `labels/` | κ ≥ 0.60 before gating on a criterion, plus a low miss rate on enough failed labels for blockers |
+| About whether level 4 can be trusted | Calibration, `labels/` | κ ≥ 0.60 on at least one failed label before gating on a criterion, plus a low miss rate on 20 or more failed labels for blockers |
 
 ## The trace format
 

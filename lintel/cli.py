@@ -106,12 +106,14 @@ def cmd_run(a, cfg) -> int:
 
 
 def cmd_calibrate(a, cfg) -> int:
-    keyed, severities = {}, {}
+    keyed, severities, replies, always_apply = {}, {}, {}, frozenset()
     for path in a.traces:
         run = evaluate(path, cfg, a.judge, ("judge",))
         keyed.update(run.keyed_verdicts())
         severities.update(run.severities)
-    report = calibrate(keyed, a.labels)
+        replies.update(run.reply_ids())
+        always_apply |= run.always_apply
+    report = calibrate(keyed, a.labels, replies, always_apply)
     for c in report:
         print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={c['kappa']:.2f}  {c['status']}")
         print(f"    {_error_rates(c)}")

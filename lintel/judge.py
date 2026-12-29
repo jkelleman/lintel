@@ -27,6 +27,11 @@ from .text import fk_grade, numbers, sentences, words
 VERDICTS = ("pass", "partial", "fail", "na")
 
 
+def can_be_na(crit: dict[str, Any]) -> bool:
+    """Whether the rubric lets anyone answer "this doesn't apply". A rubric says no with "Never."."""
+    return not str(crit.get("na", "Never.")).strip().lower().startswith("never")
+
+
 def load_rubrics(folder: str | Path) -> list[dict[str, Any]]:
     return [load_data(p) for p in rule_files(folder)]
 

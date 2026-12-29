@@ -52,6 +52,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chips button{background:var(--mint2);color:var(--ink);font-weight:600;font-size:15px;padding:6px 14px}
 .results{margin-top:18px}
 .results:empty{display:none}
+.grade{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0;min-width:0}
+.grade legend{float:left;width:100%;font-weight:600;padding:0;margin:0 0 6px}
+.grade legend+*{clear:both}
+.grade .choices{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}
+.grade .choices label{display:inline-flex;gap:8px;align-items:center;margin:0}
+.grade .choices input{width:20px;height:20px;margin:0;accent-color:var(--violet)}
+.grade .choices input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .finding{border-top:1px solid var(--line);padding:12px 0}
 .finding:first-of-type{border-top:0}
 .pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
@@ -188,7 +195,9 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
           <div><label for="f-traces">New version <span class="hint">(required)</span></label><input type="file" id="f-traces" accept=".jsonl,.json,.txt"></div>
           <div><label for="f-base">Current version <span class="hint">(optional)</span></label><input type="file" id="f-base" accept=".jsonl,.json,.txt"></div>
           <div><label for="f-cases">Test cases <span class="hint">(optional)</span></label><input type="file" id="f-cases" accept=".jsonl,.json,.txt"></div>
+          <div><label for="f-labels">Grades from people <span class="hint">(optional)</span></label><input type="file" id="f-labels" accept=".jsonl,.json,.txt"></div>
         </div>
+        <p class="soft" style="margin-top:12px">Don't have grades yet? lintel shows you which replies need one, and you can grade them here.</p>
         <div class="actions"><button type="button" id="btn-own" disabled>Check my files</button></div>
       </details>
       <div class="results" id="version-results" aria-live="polite"></div>
@@ -330,20 +339,69 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
     return x
       .replace(/^(\d+) blocker findings?\. The limit is (\d+)\.$/, (m, n, l) => `${plural(Number(n), "must-fix problem")} found. The limit is ${l}.`)
       .replace("A high-risk case got worse:", "A high-risk conversation got worse:")
-      .replace("of cases pass, and the bar is", "of conversations pass, and the bar is");
+      .replace("of cases pass, and the bar is", "of conversations pass, and the bar is")
+      .replace(/^(\d+) repl(?:y needs|ies need) a person's grade on ([\w.]+): .*$/, (m, n, crit) => `${n} ${n === "1" ? "reply needs" : "replies need"} your grade on this question: ${questionFor(crit)}`);
+  }
+
+  // Grades given on this page last until it closes, so checking new files keeps them for replies that haven't changed.
+  const given = new Map();
+  // The check on screen: how to run it again, and the replies in it that you can grade.
+  let check = { run: null, items: [] };
+  const questionFor = crit => (check.items.find(i => i.w.criterion === crit) || { w: { question: crit } }).w.question;
+  const graded = items => items.filter(i => i.label);
+  const gradesText = items => graded(items).map(({ w, label, note }) => JSON.stringify({ system: w.system, case_id: w.case_id, criterion: w.criterion, label, rater: "web app", note, reply_id: w.reply_id })).join("\n");
+  const GRADES = [["pass", "Pass"], ["partial", "Partly"], ["fail", "Fail"], ["na", "Doesn't apply"]];
+
+  function startCheck(run) {
+    check = { run, items: [] };
+    showRun(run(gradesText([...given.values()])));
+  }
+
+  function gradingForm(left) {
+    if (!check.items.length) return "";
+    const fields = check.items.map(({ w, label, note }, i) => `
+      <fieldset class="grade" data-item="${i}">
+        <legend>${i + 1}. ${esc(w.title)}: ${esc(w.question)}</legend>
+        <div class="preview">${esc(w.reply)}</div>
+        <details class="inline"><summary>See the whole conversation</summary><div class="preview">${esc(w.conversation)}</div>
+          ${w.documents.length ? `<p class="soft">Documents the agent had:</p>${w.documents.map(d => `<div class="preview">${esc(d)}</div>`).join("")}` : ""}</details>
+        <details class="inline"><summary>What each grade means</summary><ul>${GRADES.filter(([v]) => v in w.scale).map(([v, t]) => `<li><b>${t}:</b> ${esc(w.scale[v])}</li>`).join("")}</ul></details>
+        <div class="choices">${GRADES.filter(([v]) => v in w.scale).map(([v, t]) => `<label><input type="radio" name="grade-${i}" value="${v}"${label === v ? " checked" : ""}> ${t}</label>`).join("")}</div>
+        <label for="note-${i}">Why <span class="hint">(optional)</span></label><input type="text" id="note-${i}" data-note value="${esc(note)}">
+      </fieldset>`).join("");
+    return `<details class="inline" id="grading"${left ? " open" : ""}>
+      <summary>${left ? `Give ${plural(left, "grade")}` : "Change your grades"}</summary>
+      <p class="soft" style="margin-top:8px">These questions cover mistakes that must be fixed before release, and lintel's judge hasn't been tested enough to decide them alone. Read each reply, then answer its question. Your grades stay on your computer, and this page forgets them when you close it.</p>
+      ${fields}
+      <div class="actions"><button type="button" id="btn-regrade">Check again with my grades</button><button type="button" class="quiet" id="btn-grades">Download my grades</button><span class="soft" id="grade-msg" role="status"></span></div>
+    </details>`;
+  }
+
+  function download(text, type, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function showRun(r) {
     const box = $("version-results");
     if (!r.ok) { box.innerHTML = `<p class="error" role="alert">${esc(r.error)}</p>`; return; }
+    for (const w of r.waiting) {
+      const k = JSON.stringify([w.system, w.case_id, w.criterion, w.reply_id]);
+      if (!given.has(k)) given.set(k, { w, label: "", note: "" });
+    }
+    check.items = [...given.values()].filter(({ w }) => r.reply_ids[`${w.system}/${w.case_id}`] === w.reply_id);
     const s = r.summary, g = r.gate;
-    const verdict = g.ship ? "Ready to ship" : "Not ready yet";
+    const verdict = g.ship ? "Ready to ship" : g.only_grades_left ? "Waiting for your grades" : "Not ready yet";
     let detail = `${s.passed} of ${s.cases} conversations pass.`;
     if (s.regressions) detail += ` ${plural(s.regressions, "conversation")} got worse since the current version.`;
     box.innerHTML = `
       <p class="summary"><span class="pill ${g.ship ? "ship" : "hold"}" style="font-size:16px">${g.ship ? "Ship" : "Hold"}</span> ${verdict}</p>
       <p>${esc(detail)}</p>
       ${g.reasons.length ? `<ul>${g.reasons.map(x => `<li>${esc(plainReason(x))}</li>`).join("")}</ul>` : ""}
+      ${gradingForm(r.waiting.length)}
       <div class="actions"><button type="button" class="quiet" data-download>Download the full report</button></div>
       <iframe title="Full lintel report" sandbox="allow-same-origin"></iframe>`;
     const fonts = '@font-face{font-family:Geist;font-weight:400;font-display:swap;src:url(fonts/geist-400.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(fonts/geist-500.woff2) format("woff2")}@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(fonts/geist-600.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono-500.woff2) format("woff2")}@font-face{font-family:"Geist Mono";font-weight:600;font-display:swap;src:url(fonts/geist-mono-600.woff2) format("woff2")}'
@@ -352,13 +410,16 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
     const fit = () => { try { frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px"; } catch (_) {} };
     frame.addEventListener("load", () => { fit(); frame.contentDocument.addEventListener("toggle", fit, true); setTimeout(fit, 300); });
     frame.srcdoc = r.html.replace("<style>", `<style>${fonts}`);
-    box.querySelector("[data-download]").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
-      a.download = `lintel-report-${r.system}.html`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    box.querySelector("[data-download]").addEventListener("click", () => download(r.html, "text/html", `lintel-report-${r.system}.html`));
+    if (!check.items.length) return;
+    box.querySelectorAll("[data-item]").forEach(f => {
+      const item = check.items[f.dataset.item];
+      f.addEventListener("change", e => { if (e.target.type === "radio") item.label = e.target.value; });
+      f.querySelector("[data-note]").addEventListener("input", e => { item.note = e.target.value; });
     });
+    const needOne = () => { if (graded(check.items).length) return false; $("grade-msg").textContent = "Grade at least one reply first."; return true; };
+    $("btn-regrade").addEventListener("click", e => { if (!needOne()) busy(e.target, "Checking…", () => { showRun(check.run(gradesText([...given.values()]))); box.scrollIntoView({ block: "start" }); }); });
+    $("btn-grades").addEventListener("click", () => { if (!needOne()) download(gradesText(check.items) + "\n", "application/x-ndjson", `lintel-grades-${r.system}.jsonl`); });
   }
 
   function busy(btn, label, work) {
@@ -409,12 +470,13 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
   $("btn-lint").addEventListener("click", lint);
   document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", () => { setKind(kind()); if (web && $("reply").value.trim()) lint(); }));
   $("pack").addEventListener("change", () => { if (!web) return; showStandard(); if ($("reply").value.trim()) lint(); });
-  $("btn-sample").addEventListener("click", e => busy(e.target, "Checking…", () => showRun(call("sample", rulesJSON(), pack()))));
+  $("btn-sample").addEventListener("click", e => busy(e.target, "Checking…", () => { const [rules, p] = [rulesJSON(), pack()]; startCheck(grades => call("sample", rules, p, grades)); }));
   $("btn-own").addEventListener("click", e => busy(e.target, "Checking…", async () => {
     const read = async id => { const f = $(id).files[0]; return f ? await f.text() : ""; };
     const traces = await read("f-traces");
     if (!traces) { $("version-results").innerHTML = `<p class="error" role="alert">Choose a file for the new version.</p>`; return; }
-    showRun(call("run_check", traces, await read("f-base"), await read("f-cases"), "", rulesJSON(), pack()));
+    const [base, cases, labels] = [await read("f-base"), await read("f-cases"), await read("f-labels")], [rules, p] = [rulesJSON(), pack()];
+    startCheck(grades => call("run_check", traces, base, cases, [labels.trim(), grades].filter(Boolean).join("\n"), rules, p));
   }));
 
   // Color contrast (WCAG 2.2 relative luminance)
