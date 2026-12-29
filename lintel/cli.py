@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .calibrate import calibrate, rate_text
+from .calibrate import calibrate, kappa_text, rate_text
 from .data import load_data
 from .lint import KINDS, lint_text, load_styleguide, with_packs
 from .models import LAYERS
@@ -84,7 +84,7 @@ def cmd_run(a, cfg) -> int:
                 print(f"  {d['change']:<9} {d['case_id']} {d['title']}")
     if calib:
         for c in calib:
-            print(f"  judge κ {c['kappa']:>5.2f}  {c['status']:<11} {c['criterion']}")
+            print(f"  judge κ {kappa_text(c['kappa']):>5}  {c['status']:<11} {c['criterion']}")
             print(f"                 {_error_rates(c)}")
     _print_decides(decides)
     print(f"\n  GATE: {'SHIP' if ok else 'HOLD'}" + ("" if ok else "\n   - " + "\n   - ".join(reasons)))
@@ -115,7 +115,7 @@ def cmd_calibrate(a, cfg) -> int:
         always_apply |= run.always_apply
     report = calibrate(keyed, a.labels, replies, always_apply)
     for c in report:
-        print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={c['kappa']:.2f}  {c['status']}")
+        print(f"{c['criterion']:<34} n={c['n']:<3} agree={c['agreement']:.0%}  κ={kappa_text(c['kappa'])}  {c['status']}")
         print(f"    {_error_rates(c)}")
         print(f"    miss rate with this many labels: {miss_text(c)}")
         for d in c["disagreements"]:

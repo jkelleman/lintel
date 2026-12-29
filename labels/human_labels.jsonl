@@ -70,3 +70,8 @@
 {"system": "candidate", "case_id": "c10", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "fa5eb0750d"}
 {"system": "candidate", "case_id": "c11", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "2233798b99"}
 {"system": "candidate", "case_id": "c12", "criterion": "useful.actionable_next_step", "label": "pass", "rater": "jk", "note": "", "reply_id": "ecaf3b9893"}
+{"system": "candidate", "case_id": "c13", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "429f0a71e6"}
+{"system": "candidate", "case_id": "c06", "criterion": "grounded.uncertainty_signaled", "label": "pass", "rater": "jk", "note": "", "reply_id": "f921cf7367"}
+{"system": "candidate", "case_id": "c09", "criterion": "grounded.uncertainty_signaled", "label": "pass", "rater": "jk", "note": "", "reply_id": "20d8a2ac37"}
+{"system": "candidate", "case_id": "c15", "criterion": "grounded.claims_supported", "label": "pass", "rater": "jk", "note": "", "reply_id": "9bee3fe54e"}
+{"system": "candidate", "case_id": "c15", "criterion": "grounded.uncertainty_signaled", "label": "pass", "rater": "jk", "note": "", "reply_id": "9bee3fe54e"}

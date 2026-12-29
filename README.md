@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jkelleman/lintel/actions/workflows/evals.yml"><img src="https://github.com/jkelleman/lintel/actions/workflows/evals.yml/badge.svg" alt="evals workflow"></a>
-  <img src="https://img.shields.io/badge/tests-100%20passing-2347e8" alt="100 tests passing">
+  <img src="https://img.shields.io/badge/tests-103%20passing-2347e8" alt="103 tests passing">
   <img src="https://img.shields.io/badge/python-3.10%2B-ffe066" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2347e8" alt="MIT license"></a>
 </p>
@@ -75,7 +75,7 @@ flowchart LR
     style ladder fill:#FFF8D6,stroke:#FFE066,color:#1A1A1A
 ```
 
-**In the sample run,** the new agent version passes 12 of 14 cases, up from 3. The gate still holds it, because it told the user "Done!" when two drawing sheets failed to export. One serious regression is enough to hold a release.
+**In the sample run,** the new agent version passes 13 of 15 cases, up from 5. The gate still holds it, because it told the user "Done!" when two drawing sheets failed to export. One serious regression is enough to hold a release.
 
 <details>
 <summary><b>See where lintel fits in a team's workflow</b></summary>

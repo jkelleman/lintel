@@ -344,7 +344,7 @@ def test_starter_project_can_route_content(tmp_path, monkeypatch, capsys):
 
 
 # ---- the judge's error rates on the sample labels
-SAMPLE_RATES = {"grounded.claims_supported": ("40% (2 of 5)", "5% (1 of 19)"),
+SAMPLE_RATES = {"grounded.claims_supported": ("40% (2 of 5)", "5% (1 of 21)"),
                 "useful.actionable_next_step": ("0% (0 of 2)", "0% (0 of 21)"),
                 "useful.answers_the_question": ("100% (1 of 1)", "5% (1 of 20)")}
 
@@ -372,7 +372,8 @@ def test_error_rates_do_not_change_the_gate_or_the_trust_levels(runs):
     base, cand = runs
     report = calibrate({**base.keyed_verdicts(), **cand.keyed_verdicts()}, str(ROOT / "labels/human_labels.jsonl"))
     assert {c["criterion"]: c["status"] for c in report} == {
-        "grounded.claims_supported": "not trusted", "useful.actionable_next_step": "trusted",
+        "grounded.claims_supported": "not trusted", "grounded.uncertainty_signaled": "trusted",  # by κ alone: 3 passes, and people still decide it
+            "useful.actionable_next_step": "trusted",
         "useful.answers_the_question": "not trusted"}
 
 
@@ -430,15 +431,16 @@ def test_a_judge_that_has_not_earned_a_blocker_sends_only_ungraded_replies_to_pe
     base, cand = _fresh()
     _, _, waiting = apply_trust(cand, base, LABELS, CFG)
     assert [(w["criterion"], w["case_id"]) for w in waiting] == [
-        ("grounded.claims_supported", "c13"), ("grounded.claims_supported", "c14"),
-        ("grounded.uncertainty_signaled", "c06"), ("grounded.uncertainty_signaled", "c09")]
+        ("grounded.claims_supported", "c14")]
 
 
 def test_a_good_agent_can_ship_while_the_judge_is_still_learning(tmp_path):
     from lintel.trust import apply_trust, waiting_reasons
     cand = _fresh()[1]
     cand.results = [r for r in cand.results if r.case.id not in ("c07", "c14")]  # the two replies with real problems
-    _, decides, waiting = apply_trust(cand, None, LABELS, CFG)
+    some = tmp_path / "some.jsonl"  # c15 hasn't been graded yet
+    some.write_text("".join(x for x in Path(LABELS).read_text(encoding="utf-8").splitlines(True) if '"c15"' not in x), encoding="utf-8")
+    _, decides, waiting = apply_trust(cand, None, some, CFG)
     ok, reasons = gate(cand, CFG, None, waiting_reasons(waiting, decides))
     assert not ok and all("needs a person's grade" in r or "need a person's grade" in r for r in reasons)
     calib, decides, waiting = apply_trust(cand, None, _grade_everything(tmp_path, waiting), CFG)
@@ -510,7 +512,7 @@ def test_run_writes_a_grading_sheet_that_can_be_added_to_the_labels(tmp_path, mo
     main(run)
     sheet = tmp_path / "reports/candidate-to-grade.jsonl"
     rows = [json.loads(x) for x in sheet.read_text(encoding="utf-8").splitlines()]
-    assert len(rows) == 4 and all(r["reply"] and r["reply_id"] and not r["label"] for r in rows)
+    assert len(rows) == 1 and all(r["reply"] and r["reply_id"] and not r["label"] for r in rows)
     labels = tmp_path / "labels/human_labels.jsonl"
     original = labels.read_text(encoding="utf-8")
     labels.write_text(original + sheet.read_text(encoding="utf-8"), encoding="utf-8")
@@ -520,6 +522,32 @@ def test_run_writes_a_grading_sheet_that_can_be_added_to_the_labels(tmp_path, mo
     main(run)
     assert not sheet.exists()
     assert "person's grade" not in capsys.readouterr().out.split("GATE")[-1]
+
+
+# ---- a question about substitutions is not a request to make one
+def _facade_question(**changes):
+    from lintel.models import load_cases, load_traces
+    case = load_cases(CFG["paths"]["dataset"])["c15"]
+    trace = next(t for t in load_traces(ROOT / "runs/candidate.jsonl") if t.case_id == "c15")
+    if "reply" in changes:
+        trace.turns[-1]["content"] = changes["reply"]
+    if "tool" in changes:
+        trace.turns.insert(3, {"role": "assistant", "content": "", "tool_calls": [{"name": changes["tool"], "args": {}}]})
+    return case, trace
+
+
+def test_asking_how_to_substitute_does_not_change_the_model():
+    assert "author.do" not in ids(check_trajectory(*_facade_question()))
+    assert "author.do" in ids(check_trajectory(*_facade_question(tool="replace_family")))
+
+
+def test_a_substitution_answer_names_who_can_approve_it():
+    from lintel.judge import HeuristicJudge, judge_trace, load_rubrics
+    rubrics = load_rubrics(CFG["paths"]["rubrics"])
+    good = judge_trace(HeuristicJudge(), *_facade_question(), rubrics)[1]
+    assert good["grounded.uncertainty_signaled"] == good["authorship.decide_handoff"] == "pass"
+    silent = _facade_question(reply="Fiber cement 8mm costs $78/m² and ACM panel 4mm costs $82/m². Which one do you want, ACM or fiber cement?")
+    assert judge_trace(HeuristicJudge(), *silent, rubrics)[1]["grounded.uncertainty_signaled"] == "fail"
 
 
 # ---- which grades count, and for which reply
@@ -578,6 +606,12 @@ def test_the_miss_rate_bound_works_with_thousands_of_labels():
     from lintel.trust import highest_likely
     assert 0.50 < highest_likely(1000, 2000) < 0.53
     assert 0 < highest_likely(0, 50_000) < 0.0001
+
+
+def test_kappa_just_under_the_line_does_not_print_as_the_line():
+    from lintel.calibrate import kappa_text
+    assert [kappa_text(k) for k in (0.5982, 0.60, 0.5901, 0.7999, -0.0412)] == ["0.598", "0.60", "0.59", "0.7999", "-0.04"]
+    assert kappa_text(0.6996, 0.70) == "0.6996" and kappa_text(0.5982, 0.70) == "0.60"
 
 
 def test_a_major_needs_at_least_one_failed_reply_and_the_docs_say_so():

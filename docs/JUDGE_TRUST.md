@@ -44,12 +44,12 @@ lintel prints the "could be up to" number beside each miss rate, so nobody reads
 
 | Criterion | Severity | Labels | Who decides |
 |---|---|---|---|
-| `claims_supported` | Blocker | κ 0.59, missed 2 of 5 | People |
-| `uncertainty_signaled` | Blocker | None | People |
+| `claims_supported` | Blocker | κ 0.598, missed 2 of 5 | People |
+| `uncertainty_signaled` | Blocker | 3 passes, no fails to test it on | People |
 | `actionable_next_step` | Major | κ 0.81 | The judge |
 | `answers_the_question` | Major | κ 0.13 | No one yet, reported only |
 
-People had already graded 12 of the 14 candidate replies on `claims_supported`, so the release waits on 4 grades in all. The sample release still holds after that, because the agent told a user that every drawing sheet was exported when two had failed. That is a problem with the agent, and it's the one worth holding for.
+People have graded 14 of the 15 candidate replies on `claims_supported`, and all 3 that need it on `uncertainty_signaled`. The release waits on 1 more grade: c14 on `claims_supported`. The sample release still holds after that, because the agent told a user that every drawing sheet was exported when two had failed. That is a problem with the agent, and it's the one worth holding for.
 
 ## How to use it
 

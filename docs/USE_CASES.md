@@ -77,7 +77,7 @@ Each use case has a status:
 
 **What you get.** A ship or hold decision, a table of what got fixed and what got worse per case, and an HTML report the content team can review in the pull request.
 
-**From the sample data.** The candidate fixes 11 cases and passes 12 of 14. It still holds, because case c07 (a PDF export of construction drawing sheets that partly failed) got worse: the agent now says "Done!" when two sheets failed.
+**From the sample data.** The candidate fixes 10 cases and passes 13 of 15. It still holds, because case c07 (a PDF export of construction drawing sheets that partly failed) got worse: the agent now says "Done!" when two sheets failed.
 
 **Watch for.**
 - Gate settings live in `lintel.yaml` (`min_pass_rate`, `max_blockers`, `no_high_risk_regressions`, `judge_trust`). Set them with the team before the first release, so the bar is agreed ahead of time.
@@ -413,9 +413,9 @@ Each field has a list of signal phrases per language. Edit them to match your pr
 
 **What you get.** A clear answer to "how far can we trust this score?" for each criterion, plus a record of how the rubric changed over time.
 
-**From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.59, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
+**From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.598, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
 
-The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 19 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it. With 0 misses in 2, the true miss rate could still be as high as 78%.
+The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 21 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it. With 0 misses in 2, the true miss rate could still be as high as 78%.
 
 **Watch for.**
 - Calibration labels need to cover failures as well as passes. If almost every label is a pass, κ becomes unstable, and the miss rate rests on a handful of replies. That's why lintel prints the counts beside each rate, and `n/a` when there are no replies to measure it on.
