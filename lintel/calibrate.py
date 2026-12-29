@@ -70,6 +70,16 @@ def error_rates(human: list[str], judge: list[str]) -> dict[str, Any]:
             "false_blocks": blocks, "human_passes": len(passed)}
 
 
+def kappa_text(kappa: float, *cutoffs: float) -> str:
+    """Two decimals, or more when rounding would put it on the wrong side of a cutoff (0.598 instead of 0.60)."""
+    cutoffs = cutoffs or (USABLE, TRUSTED)
+    for digits in range(2, 7):
+        text = f"{kappa:.{digits}f}"
+        if all((float(text) >= cut) == (kappa >= cut) for cut in cutoffs):
+            break
+    return text
+
+
 def rate_text(count: int, total: int) -> str:
     """Show the counts with the rate, because 40% of 5 replies is weaker evidence than 40% of 50."""
     return f"{count / total:.0%} ({count} of {total})" if total else "n/a"

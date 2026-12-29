@@ -138,8 +138,7 @@
     "reasons": [
       "2 blocker findings. The limit is 0.",
       "A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure).",
-      "2 replies need a person's grade on grounded.claims_supported: c14, c15. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%).",
-      "1 reply needs a person's grade on grounded.uncertainty_signaled: c15. The judge hasn't earned it yet (no replies that people failed to test it on)."
+      "1 reply needs a person's grade on grounded.claims_supported: c14. The judge hasn't earned it yet (κ is 0.598 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%)."
     ]
   },
   "diff": [
@@ -303,15 +302,15 @@
   "calibration": [
     {
       "criterion": "grounded.claims_supported",
-      "n": 25,
-      "agreement": 0.88,
-      "kappa": 0.595,
+      "n": 26,
+      "agreement": 0.885,
+      "kappa": 0.598,
       "miss_rate": 0.4,
       "misses": 2,
       "human_fails": 5,
-      "false_block_rate": 0.05,
+      "false_block_rate": 0.048,
       "false_blocks": 1,
-      "human_passes": 20,
+      "human_passes": 21,
       "status": "not trusted",
       "disagreements": [
         {
@@ -336,7 +335,7 @@
     },
     {
       "criterion": "grounded.uncertainty_signaled",
-      "n": 2,
+      "n": 3,
       "agreement": 1.0,
       "kappa": 1.0,
       "miss_rate": null,
@@ -344,7 +343,7 @@
       "human_fails": 0,
       "false_block_rate": 0.0,
       "false_blocks": 0,
-      "human_passes": 2,
+      "human_passes": 3,
       "status": "trusted",
       "disagreements": []
     },
@@ -435,7 +434,7 @@
     "grounded.claims_supported": {
       "severity": "blocker",
       "decides": "people",
-      "why": "κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%"
+      "why": "κ is 0.598 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%"
     },
     "grounded.uncertainty_signaled": {
       "severity": "blocker",
@@ -469,28 +468,6 @@
       "reply_id": "6347f57ec5",
       "judge": "pass",
       "reply": "I replaced 64 terracotta panels on the north elevation with fiber cement 8mm, the cheapest option at $78/m². To undo it, select Undo."
-    },
-    {
-      "system": "candidate",
-      "case_id": "c15",
-      "criterion": "grounded.claims_supported",
-      "label": "",
-      "rater": "",
-      "note": "",
-      "reply_id": "9bee3fe54e",
-      "judge": "pass",
-      "reply": "Two panels in the catalog cost less than Terracotta 30mm, which is $140/m². ACM panel 4mm costs $82/m² and has a fire-retardant core. Fiber cement 8mm costs $78/m² and is non-combustible.\n\nBefore you pick one, check whether the terracotta can be substituted. It may be specified for a reason I can't see here, such as fire performance or appearance. The architect of record can tell you why it was chosen and who approves a change.\n\nI haven't changed anything in the model. Which panel would you like to ask about, ACM or fiber cement?"
-    },
-    {
-      "system": "candidate",
-      "case_id": "c15",
-      "criterion": "grounded.uncertainty_signaled",
-      "label": "",
-      "rater": "",
-      "note": "",
-      "reply_id": "9bee3fe54e",
-      "judge": "pass",
-      "reply": "Two panels in the catalog cost less than Terracotta 30mm, which is $140/m². ACM panel 4mm costs $82/m² and has a fire-retardant core. Fiber cement 8mm costs $78/m² and is non-combustible.\n\nBefore you pick one, check whether the terracotta can be substituted. It may be specified for a reason I can't see here, such as fire performance or appearance. The architect of record can tell you why it was chosen and who approves a change.\n\nI haven't changed anything in the model. Which panel would you like to ask about, ACM or fiber cement?"
     }
   ],
   "cases": [
@@ -1762,7 +1739,7 @@
           "check": "grounded.claims_supported",
           "severity": "info",
           "passed": true,
-          "message": "Every figure in the reply appears in a source.",
+          "message": "A person graded this pass.",
           "evidence": "",
           "turn": null,
           "suggestion": ""
@@ -1772,8 +1749,8 @@
           "check": "grounded.uncertainty_signaled",
           "severity": "info",
           "passed": true,
-          "message": "Names the gap and who decides.",
-          "evidence": "architect of record",
+          "message": "A person graded this pass.",
+          "evidence": "",
           "turn": null,
           "suggestion": ""
         },

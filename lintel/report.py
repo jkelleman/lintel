@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .calibrate import rate_text
+from .calibrate import kappa_text, rate_text
 from .models import LAYERS, SEVERITY_ORDER
 from .runner import Run, summarize
 from .trust import highest_likely
@@ -57,7 +57,7 @@ def to_markdown(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | No
     if calib:
         lines += ["", "## Judge calibration (vs human labels)", "", "| Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |",
                   "|---|---|---|---|---|---|---|"]
-        lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {c['kappa']:.2f} "
+        lines += [f"| {c['criterion']} | {c['n']} | {c['agreement']:.0%} | {kappa_text(c['kappa'])} "
                   f"| {rate_text(c['misses'], c['human_fails'])} | {rate_text(c['false_blocks'], c['human_passes'])} | {c['status']} |" for c in calib]
         lines += ["", "How high the true miss rate could be with this many labels: "
                   + ", ".join(f"{c['criterion']} {top:.0%}" for c in calib if (top := highest_likely(c["misses"], c["human_fails"])) is not None) + "."]
@@ -197,7 +197,7 @@ def to_html(run: Run, verdict: tuple[bool, list[str]], diff: list[dict] | None =
             dis = "<br><br>".join(f"<b>{_e(d['case_id'])}</b>: people said {_e(d['human'])}, the judge said {_e(d['judge'])}."
                                   + (f" <span class='ev'>{_e(d['note'])}</span>" if d["note"] else "") for d in c["disagreements"]) or "None"
             out.append(f"<tr class='cal'><td><code>{_e(c['criterion'])}</code><br><span class='ev'>{c['n']} labels</span></td><td>{c['agreement']:.0%}</td>"
-                       f"<td><b>{c['kappa']:.2f}</b></td><td>{rate_text(c['misses'], c['human_fails'])}{_could_be(c)}</td>"
+                       f"<td><b>{kappa_text(c['kappa'])}</b></td><td>{rate_text(c['misses'], c['human_fails'])}{_could_be(c)}</td>"
                        f"<td>{rate_text(c['false_blocks'], c['human_passes'])}</td><td><span class='pill {cmap[c['status']]}'>{_e(c['status'])}</span></td></tr>"
                        f"<tr><td colspan='6'><span class='ev'>Where they disagreed</span><br>{dis}</td></tr>")
         out.append("</table>")

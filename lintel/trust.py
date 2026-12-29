@@ -21,7 +21,7 @@ from math import exp, lgamma, log, log1p
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .calibrate import STRICTEST, calibrate, people_grades, rate_text
+from .calibrate import STRICTEST, calibrate, kappa_text, people_grades, rate_text
 from .models import Finding
 
 if TYPE_CHECKING:
@@ -79,7 +79,7 @@ def who_decides(calib: list[dict[str, Any]] | None, severities: dict[str, str], 
         if not c or not c["human_fails"]:
             gaps = ["no replies that people failed to test it on"]
         else:
-            gaps = [f"κ is {c['kappa']:.2f} and needs {s['min_kappa']:.2f}"] if c["kappa"] < s["min_kappa"] else []
+            gaps = [f"κ is {kappa_text(c['kappa'], s['min_kappa'])} and needs {s['min_kappa']:.2f}"] if c["kappa"] < s["min_kappa"] else []
             if sev == "blocker":
                 if c["human_fails"] < s["min_failed_labels"]:
                     gaps.append(f"{c['human_fails']} failed labels and needs {s['min_failed_labels']}")

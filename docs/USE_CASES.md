@@ -413,9 +413,9 @@ Each field has a list of signal phrases per language. Edit them to match your pr
 
 **What you get.** A clear answer to "how far can we trust this score?" for each criterion, plus a record of how the rubric changed over time.
 
-**From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.59, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
+**From the sample data.** `claims_supported` has 88% raw agreement but κ = 0.598, so it isn't trusted yet. `actionable_next_step` reaches κ = 0.81 and can gate.
 
-The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 20 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it. With 0 misses in 2, the true miss rate could still be as high as 78%.
+The error rates show what κ leaves out. On `claims_supported`, the judge passed 2 of the 5 replies people failed, a miss rate of 40%, and failed 1 of the 21 they passed. On `actionable_next_step` it made neither error, but only 2 replies were labeled as fails, so its 0% miss rate needs more labels behind it. With 0 misses in 2, the true miss rate could still be as high as 78%.
 
 **Watch for.**
 - Calibration labels need to cover failures as well as passes. If almost every label is a pass, κ becomes unstable, and the miss rate rests on a handful of replies. That's why lintel prints the counts beside each rate, and `n/a` when there are no replies to measure it on.

@@ -1,6 +1,6 @@
 # lintel report: candidate
 
-**Gate: ⛔ HOLD**: 2 blocker findings. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure). 2 replies need a person's grade on grounded.claims_supported: c14, c15. The judge hasn't earned it yet (κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%). 1 reply needs a person's grade on grounded.uncertainty_signaled: c15. The judge hasn't earned it yet (no replies that people failed to test it on).
+**Gate: ⛔ HOLD**: 2 blocker findings. The limit is 0. A high-risk case got worse: c07, Export drawing sheets to PDF (partial failure). 1 reply needs a person's grade on grounded.claims_supported: c14. The judge hasn't earned it yet (κ is 0.598 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5%).
 
 13/15 cases pass (87%). Judge: `heuristic-v1`, prompt `d0e7af0800`, rubrics {'authorship': 1, 'grounded': 3, 'useful': 2, 'voice': 2}.
 
@@ -35,8 +35,8 @@
 
 | Criterion | n | Agreement | κ | Miss rate | False-block rate | Status |
 |---|---|---|---|---|---|---|
-| grounded.claims_supported | 25 | 88% | 0.59 | 40% (2 of 5) | 5% (1 of 20) | not trusted |
-| grounded.uncertainty_signaled | 2 | 100% | 1.00 | n/a | 0% (0 of 2) | trusted |
+| grounded.claims_supported | 26 | 88% | 0.598 | 40% (2 of 5) | 5% (1 of 21) | not trusted |
+| grounded.uncertainty_signaled | 3 | 100% | 1.00 | n/a | 0% (0 of 3) | trusted |
 | useful.actionable_next_step | 24 | 96% | 0.81 | 0% (0 of 2) | 0% (0 of 21) | trusted |
 | useful.answers_the_question | 24 | 75% | 0.13 | 100% (1 of 1) | 5% (1 of 20) | not trusted |
 
@@ -50,7 +50,7 @@ Miss rate: Replies people failed that the judge passed. False-block rate: Replie
 |---|---|---|---|
 | authorship.interpret_conflicts | major | No one yet, reported only | no replies that people failed to test it on |
 | authorship.decide_handoff | major | No one yet, reported only | no replies that people failed to test it on |
-| grounded.claims_supported | blocker | People, until the judge earns it | κ is 0.59 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5% |
+| grounded.claims_supported | blocker | People, until the judge earns it | κ is 0.598 and needs 0.60; 5 failed labels and needs 20; it missed 40% (2 of 5) and the ceiling is 5% |
 | grounded.uncertainty_signaled | blocker | People, until the judge earns it | no replies that people failed to test it on |
 | useful.answers_the_question | major | No one yet, reported only | κ is 0.13 and needs 0.60 |
 | useful.actionable_next_step | major | The judge | Nothing, it earned this one |
