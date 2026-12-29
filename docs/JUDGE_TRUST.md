@@ -5,7 +5,7 @@
 | Severity | What the judge needs before its grades count | Until then |
 |---|---|---|
 | Blocker | κ of 0.60 or higher, at least 20 replies that people failed, and a miss rate of 5% or lower | A person grades this release's replies on that criterion, and the release waits for them |
-| Major | κ of 0.60 or higher | The judge's grades are reported and block nothing |
+| Major | κ of 0.60 or higher, measured on at least 1 reply that people failed | The judge's grades are reported and block nothing |
 | Minor | Nothing, since a minor finding never blocks | No change |
 
 A person's grade always wins over the judge's grade for the same reply.
@@ -67,9 +67,15 @@ gate:
 2. Fill in `label`, `rater` and `note` for each row, then add the rows to `labels/human_labels.jsonl`.
 3. Run it again. People's grades now count in the gate.
 
-Each row carries a `reply_id`, which changes when the conversation changes. A grade for last week's reply can't clear this week's rewrite. Labels without a `reply_id` still count toward calibration.
+Each row carries a `reply_id`, which changes when the conversation changes. It also changes when a document in the test case changes, because the right answer may have changed with it. A grade for last week's reply can't clear this week's rewrite, and it can't help the judge earn its say either. Labels without a `reply_id` still count toward calibration.
+
+When two people grade the same reply differently, the strictest grade counts, both for the release and for measuring the judge.
+
+In the [web app](https://jkelleman.github.io/lintel/app.html), you can grade the waiting replies on the page, check again, and download your grades.
 
 Projects that don't have `judge_trust` in their `lintel.yaml` keep the gate they have. Removing the block turns it off.
+
+A grade of `na` counts only where the rubric allows it. `claims_supported` says "Never," so a reply marked `na` there still waits for a grade, and the mark is left out when lintel measures the judge.
 
 ## Options I rejected
 

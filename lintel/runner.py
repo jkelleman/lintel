@@ -8,7 +8,7 @@ from typing import Any
 
 from .data import load_data
 from .contracts import check_contracts, load_contracts
-from .judge import get_judge, judge_trace, load_rubrics, prompt_fingerprint
+from .judge import can_be_na, get_judge, judge_trace, load_rubrics, prompt_fingerprint
 from .lint import lint_text, load_styleguide
 from .models import LAYERS, CaseResult, load_cases, load_traces
 from .trajectory import check_trajectory
@@ -22,12 +22,16 @@ class Run:
     verdicts: dict[str, dict[str, str]] = field(default_factory=dict)  # case_id -> criterion -> verdict
     meta: dict[str, Any] = field(default_factory=dict)
     severities: dict[str, str] = field(default_factory=dict)           # judge criterion -> severity
+    always_apply: frozenset[str] = frozenset()                         # criteria the rubric never lets anyone mark na
 
     def by_id(self) -> dict[str, CaseResult]:
         return {r.case.id: r for r in self.results}
 
     def keyed_verdicts(self) -> dict[str, dict[str, str]]:
         return {f"{self.system}/{cid}": v for cid, v in self.verdicts.items()}
+
+    def reply_ids(self) -> dict[str, str]:
+        return {f"{self.system}/{r.case.id}": r.reply_id for r in self.results}
 
 
 def load_config(path: str | Path = "lintel.yaml") -> dict[str, Any]:
@@ -70,7 +74,8 @@ def evaluate(traces_path: str | Path, cfg: dict[str, Any], judge_kind: str = "he
         meta["judge_parse_failures"] = judge.parse_failures
     system = traces[0].system if traces else "unknown"
     severities = {f'{r["id"]}.{c["id"]}': c["severity"] for r in rubrics for c in r["criteria"]}
-    return Run(system, judge.name, results, verdicts, meta, severities)
+    return Run(system, judge.name, results, verdicts, meta, severities,
+               frozenset(f'{r["id"]}.{c["id"]}' for r in rubrics for c in r["criteria"] if not can_be_na(c)))
 
 
 def summarize(run: Run) -> dict[str, Any]:

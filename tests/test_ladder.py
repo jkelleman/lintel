@@ -547,3 +547,106 @@ def test_a_substitution_answer_names_who_can_approve_it():
     assert good["grounded.uncertainty_signaled"] == good["authorship.decide_handoff"] == "pass"
     silent = _facade_question(reply="Fiber cement 8mm costs $78/m² and ACM panel 4mm costs $82/m². Which one do you want, ACM or fiber cement?")
     assert judge_trace(HeuristicJudge(), *silent, rubrics)[1]["grounded.uncertainty_signaled"] == "fail"
+
+
+# ---- which grades count, and for which reply
+def _labels(tmp_path, *rows):
+    import json
+    f = tmp_path / "labels.jsonl"
+    f.write_text("\n".join(json.dumps({"system": "s", "criterion": "x", **r}) for r in rows), encoding="utf-8")
+    return str(f)
+
+
+def test_grades_for_old_replies_do_not_help_the_judge_earn_trust(tmp_path):
+    from lintel.trust import apply_trust
+    import json
+    cand = _fresh()[1]
+    rows = [json.loads(x) for x in Path(LABELS).read_text(encoding="utf-8").splitlines()]
+    old = tmp_path / "old.jsonl"
+    old.write_text("\n".join(json.dumps({**r, "reply_id": "a-past-one"}) for r in rows), encoding="utf-8")
+    calib, decides, _ = apply_trust(cand, None, old, CFG)
+    assert calib == [] and decides["useful.actionable_next_step"]["decides"] == "no one yet"
+
+
+def test_older_labels_without_a_reply_id_still_count_toward_calibration(tmp_path):
+    from lintel.calibrate import calibrate
+    f = _labels(tmp_path, {"case_id": "1", "label": "fail"}, {"case_id": "2", "label": "pass", "reply_id": "old"})
+    assert calibrate({"s/1": {"x": "pass"}, "s/2": {"x": "pass"}}, f, {"s/1": "new", "s/2": "new"})[0]["n"] == 1
+
+
+@pytest.mark.parametrize("order", [("fail", "pass"), ("pass", "fail")])
+def test_a_second_rater_cannot_hide_a_miss(tmp_path, order):
+    from lintel.calibrate import calibrate
+    f = _labels(tmp_path, *[{"case_id": "1", "label": v, "reply_id": "a"} for v in order])
+    assert calibrate({"s/1": {"x": "pass"}}, f)[0]["misses"] == 1
+
+
+def test_changing_a_document_behind_the_answer_asks_for_a_new_grade():
+    from lintel.trust import apply_trust
+    def waiting_on(edit):
+        cand = _fresh()[1]
+        r = next(r for r in cand.results if r.case.context.get("docs") and r.case.id != "c13")
+        if edit:
+            r.case.context["docs"][0]["text"] += " Revised."
+        return r.case.id, {(w["criterion"], w["case_id"]) for w in apply_trust(cand, None, LABELS, CFG)[2]}
+    case_id, before = waiting_on(False)
+    assert ("grounded.claims_supported", case_id) not in before
+    assert ("grounded.claims_supported", case_id) in waiting_on(True)[1]
+
+
+def test_a_case_with_no_documents_keeps_the_id_it_had():
+    r = next(r for r in _fresh()[1].results if not r.case.context.get("docs"))
+    before = r.trace.reply_id()
+    r.case.context = {"docs": [], "project": "Riverside"}
+    assert r.reply_id == before
+
+
+def test_the_miss_rate_bound_works_with_thousands_of_labels():
+    from lintel.trust import highest_likely
+    assert 0.50 < highest_likely(1000, 2000) < 0.53
+    assert 0 < highest_likely(0, 50_000) < 0.0001
+
+
+def test_a_major_needs_at_least_one_failed_reply_and_the_docs_say_so():
+    assert _decides("major", 1.0, 0, 0) == "no one yet" and _decides("major", 1.0, 0, 1) == "judge"
+    text = (ROOT / "docs/JUDGE_TRUST.md").read_text(encoding="utf-8")
+    row = next(x for x in text.splitlines() if x.startswith("| Major"))
+    assert "at least 1 reply that people failed" in row
+
+
+def test_the_web_app_lets_people_grade_their_own_version():
+    import json
+    from lintel import web
+    rows = [x for x in (ROOT / "runs/candidate.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x)["case_id"] not in ("c07", "c14")]
+    first = json.loads(web.run_check(str(ROOT), "\n".join(rows)))
+    assert not first["gate"]["ship"] and first["gate"]["only_grades_left"]
+    assert first["waiting"] and all(w["question"] and w["conversation"] and w["reply_id"] and "judge" not in w for w in first["waiting"])
+    grades = "\n".join(json.dumps({**w, "label": "pass"}) for w in first["waiting"])
+    again = json.loads(web.run_check(str(ROOT), "\n".join(rows), labels_text=grades))
+    assert again["gate"]["ship"] and again["waiting"] == []
+
+
+def test_does_not_apply_cannot_clear_a_question_that_always_applies():
+    import json
+    from lintel import web
+    rows = [x for x in (ROOT / "runs/candidate.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x)["case_id"] not in ("c07", "c14")]
+    waiting = json.loads(web.run_check(str(ROOT), "\n".join(rows)))["waiting"]
+    assert all(("na" in w["scale"]) == (w["criterion"] == "grounded.uncertainty_signaled") for w in waiting)
+    grades = "\n".join(json.dumps({**w, "label": "na"}) for w in waiting)
+    left = json.loads(web.run_check(str(ROOT), "\n".join(rows), labels_text=grades))["waiting"]
+    assert {w["criterion"] for w in left} == {"grounded.claims_supported"} and len(left) == len(rows)
+
+
+def test_an_na_the_rubric_forbids_cannot_lower_trust_in_the_judge(tmp_path):
+    from lintel.calibrate import calibrate
+    crit = "useful.actionable_next_step"
+    f = _labels(tmp_path, {"case_id": "1", "criterion": crit, "label": "fail"}, {"case_id": "2", "criterion": crit, "label": "na"})
+    cand = _fresh()[1]
+    assert crit in cand.always_apply and "grounded.uncertainty_signaled" not in cand.always_apply
+    report = calibrate({"s/1": {crit: "fail"}, "s/2": {crit: "fail"}}, f, None, cand.always_apply)
+    assert report[0]["n"] == 1 and report[0]["kappa"] == 1.0
+
+
+def test_the_web_app_page_offers_grading():
+    page = (ROOT / "docs/app.html").read_text(encoding="utf-8")
+    assert 'id="f-labels"' in page and "Check again with my grades" in page
